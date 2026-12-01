@@ -161,7 +161,7 @@ const VlsAssessmentSection = () => {
     const find = (row: VlsAssessmentApplication) => row.answers?.find((answer) => answer.question_slot === slot);
     return {
       field: `question_${slot}`,
-      headerName: `Question ${slot}`,
+      headerName: 'Question and Answer',
       width: 280,
       sortable: false,
       renderCell: ({ row }) => {

@@ -69,7 +69,7 @@ const VlsAssessmentDetailDrawer = ({ clientKey, applicationId, onClose }: Props)
             {answers.map((answer) => (
               <Box key={answer.question_slot}>
                 <Typography variant="body2" fontWeight={650}>
-                  {answer.question_slot}. {answer.question_text}
+                  {answer.question_text}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" mt={0.5}>
                   {answer.selected_answer || '-'}
