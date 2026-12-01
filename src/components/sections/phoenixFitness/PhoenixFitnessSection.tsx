@@ -296,7 +296,7 @@ const PhoenixFitnessSection = ({ leadSource = 'landing_page' }: { leadSource?: N
     );
   }
 
-  const title = { landing_page: 'Landing Page Leads', website: 'Website Leads', franchise: 'Franchise Leads' }[leadSource];
+  const title = { landing_page: 'Landing Page Leads', branch: 'Branch Leads', website: 'Website Leads', franchise: 'Franchise Leads' }[leadSource];
   const activeFilters = hasPhoenixFitnessFilters(params);
   const drawerLead = detailQuery.data?.data ?? selectedLead;
   const mutationLoading = createMutation.isLoading || updateMutation.isLoading;

@@ -5,7 +5,8 @@ const PhoenixFitnessPage = () => {
   const { pathname } = useLocation();
   const section = pathname.replace(/\/+$/, '').split('/').pop();
   const leadSource = section === 'franchise-leads' ? 'franchise'
-    : section === 'website-leads' ? 'website' : 'landing_page';
+    : section === 'website-leads' ? 'website'
+    : section === 'branch-leads' ? 'branch' : 'landing_page';
   return <PhoenixFitnessSection key={leadSource} leadSource={leadSource} />;
 };
 
