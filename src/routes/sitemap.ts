@@ -160,6 +160,11 @@ const generateDynamicClientMenus = (): MenuItem[] => {
 
     if (clientKey === 'vls_law') {
       items.push({
+        name: 'Decoding of Practice 2',
+        pathName: `/pages/d/${clientKey}/vls/decoding-of-practice-2`,
+        path: `/pages/d/${clientKey}/vls/decoding-of-practice-2`,
+      });
+      items.push({
         name: 'Law Practice Enrollments',
         pathName: `/pages/d/${clientKey}/vls/law-practice`,
         path: `/pages/d/${clientKey}/vls/law-practice`,

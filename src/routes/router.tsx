@@ -57,6 +57,7 @@ const VlsConsumerProtectionLawMasterClassPage = lazy(
 const VlsTaxationLawPage = lazy(() => import('pages/vls/taxation-law'));
 const VlsBusinessLawPage = lazy(() => import('pages/vls/business-law'));
 const VlsEconomicLawsPage = lazy(() => import('pages/vls/economic-laws'));
+const VlsDecodingOfPracticePage = lazy(() => import('pages/vls/decoding-of-practice-2'));
 const GeneralEnquiriesPage = lazy(() => import('pages/enquiries/GeneralEnquiriesPage'));
 const CareersApplicationsPage = lazy(() => import('pages/enquiries/CareersApplicationsPage'));
 
@@ -193,6 +194,10 @@ const router = createBrowserRouter(
             {
               path: paths.vlsEconomicLaws,
               element: <VlsEconomicLawsPage />,
+            },
+            {
+              path: paths.vlsDecodingOfPractice,
+              element: <VlsDecodingOfPracticePage />,
             },
             {
               path: paths.enquiries,
