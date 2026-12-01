@@ -23,11 +23,12 @@ import { alpha } from '@mui/material/styles';
 import { DataGrid, GridColDef } from '@mui/x-data-grid';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import IconifyIcon from 'components/base/IconifyIcon';
-import { useVlsAssessments, useVlsAssessmentSummary } from 'hooks/useVlsAssessmentQuery';
+import { useDeleteVlsAssessment, useVlsAssessments, useVlsAssessmentSummary } from 'hooks/useVlsAssessmentQuery';
 import { useAuth } from 'redux/selectors/auth/authSelector';
 import { exportVlsAssessments } from 'services/vlsAssessment.service';
 import type { VlsAssessmentApplication, VlsAssessmentFilters } from 'types/vlsAssessment';
 import { resolveClientModuleKey } from 'utils/clientModuleResolver';
+import VlsAssessmentDeleteDialog from './VlsAssessmentDeleteDialog';
 import VlsAssessmentDetailDrawer from './VlsAssessmentDetailDrawer';
 import { formatDateTime, STATUS_COLORS, STATUS_LABELS, VLS_ASSESSMENT_COLOR } from './vlsAssessmentUtils';
 
@@ -97,6 +98,19 @@ const VlsAssessmentSection = () => {
   const summaryQuery = useVlsAssessmentSummary(clientKey, filters, isVlsModule);
   const rows = listQuery.data?.data ?? [];
   const summary = summaryQuery.data?.data;
+  const deleteMutation = useDeleteVlsAssessment(clientKey);
+  const [applicationToDelete, setApplicationToDelete] = useState<VlsAssessmentApplication | null>(null);
+
+  const totalPages = listQuery.data?.pagination.totalPages ?? 0;
+  useEffect(() => {
+    // Deleting the only row on the last page moves back a page.
+    if (totalPages > 0 && page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  const handleDelete = () => {
+    if (!applicationToDelete) return;
+    deleteMutation.mutate(applicationToDelete.id, { onSuccess: () => setApplicationToDelete(null) });
+  };
 
   const updateFilter = (setter: (value: string) => void, value: string) => {
     setter(value);
@@ -141,11 +155,38 @@ const VlsAssessmentSection = () => {
     sortable: false,
     valueFormatter: (value: string | null) => value || '-',
   });
+  // Each applicant gets different questions, so every cell shows its question and answer.
+  const answerColumns: GridColDef<VlsAssessmentApplication>[] = Array.from({ length: 9 }, (_, index) => {
+    const slot = index + 1;
+    const find = (row: VlsAssessmentApplication) => row.answers?.find((answer) => answer.question_slot === slot);
+    return {
+      field: `question_${slot}`,
+      headerName: `Question ${slot}`,
+      width: 280,
+      sortable: false,
+      renderCell: ({ row }) => {
+        const answer = find(row);
+        if (!answer) return '-';
+        return (
+          <Box minWidth={0} title={`${answer.question_text}\nAnswer: ${answer.selected_answer || '-'}`}>
+            <Typography variant="caption" color="text.secondary" display="block" noWrap>
+              {answer.question_text}
+            </Typography>
+            <Typography variant="body2" fontWeight={650} noWrap>
+              {answer.selected_answer || '-'}
+            </Typography>
+          </Box>
+        );
+      },
+    };
+  });
   const columns: GridColDef<VlsAssessmentApplication>[] = [
     text('full_name', 'Name', 170, 1.2),
     text('mobile', 'Mobile', 140, 0.8),
     text('email', 'Email', 200, 1.2),
     text('professional_status', 'Professional Status', 170),
+    text('learning_objective', 'Learning Objective', 230, 1.2),
+    text('joining_timeline', 'Joining Timeline', 170),
     {
       field: 'assessment_status',
       headerName: 'Assessment',
@@ -163,15 +204,21 @@ const VlsAssessmentSection = () => {
     { ...text('createdAt', 'Registered At', 185), valueFormatter: (value: string | null) => formatDateTime(value) },
     { ...text('completed_at', 'Completed At', 185), valueFormatter: (value: string | null) => formatDateTime(value) },
     text('sheet_sync_status', 'Sheet Status', 120, 0.6),
+    ...answerColumns,
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 100,
+      width: 170,
       sortable: false,
       renderCell: ({ row }) => (
-        <Button size="small" onClick={() => setSelectedId(row.id)} aria-label={`View ${row.full_name}`}>
-          View
-        </Button>
+        <Stack direction="row" spacing={0.5}>
+          <Button size="small" variant="contained" onClick={() => setSelectedId(row.id)} aria-label={`View ${row.full_name}`}>
+            View
+          </Button>
+          <Button size="small" variant="contained" color="error" onClick={() => setApplicationToDelete(row)} aria-label={`Delete ${row.full_name}`}>
+            Delete
+          </Button>
+        </Stack>
       ),
     },
   ];
@@ -313,6 +360,12 @@ const VlsAssessmentSection = () => {
       )}
 
       <VlsAssessmentDetailDrawer clientKey={clientKey} applicationId={selectedId} onClose={() => setSelectedId(null)} />
+      <VlsAssessmentDeleteDialog
+        application={applicationToDelete}
+        isLoading={deleteMutation.isLoading}
+        onClose={() => setApplicationToDelete(null)}
+        onConfirm={handleDelete}
+      />
     </Box>
   );
 };
