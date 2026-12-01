@@ -14,7 +14,7 @@ const Field = ({ label, value }: { label: string; value: string }) => (
     <Typography variant="caption" color="text.secondary" fontWeight={700}>
       {label}
     </Typography>
-    <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+    <Typography variant="body2" color="text.primary" sx={{ overflowWrap: 'anywhere' }}>
       {value || '-'}
     </Typography>
   </Box>
@@ -41,7 +41,8 @@ const VlsAssessmentDetailDrawer = ({ clientKey, applicationId, onClose }: Props)
         </IconButton>
       </Stack>
       <Divider />
-      <Stack spacing={2} p={2.5}>
+      {/* The theme makes Stack horizontal unless a direction is given. */}
+      <Stack direction="column" spacing={2} p={2.5}>
         {isLoading && <CircularProgress sx={{ alignSelf: 'center' }} />}
         {isError && <Alert severity="error">Unable to load this application.</Alert>}
         {application && (
@@ -71,7 +72,7 @@ const VlsAssessmentDetailDrawer = ({ clientKey, applicationId, onClose }: Props)
                 <Typography variant="body2" fontWeight={650}>
                   {answer.question_text}
                 </Typography>
-                <Typography variant="body2" color="text.secondary" mt={0.5}>
+                <Typography variant="body2" color="text.primary" mt={0.5}>
                   {answer.selected_answer || '-'}
                 </Typography>
               </Box>
