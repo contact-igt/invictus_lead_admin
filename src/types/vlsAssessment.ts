@@ -17,6 +17,8 @@ export interface VlsAssessmentApplication {
   completed_at: string | null;
   sheet_sync_status: string;
   createdAt: string;
+  /** Sent by the list only, and empty until the assessment is submitted. */
+  answers?: VlsAssessmentAnswer[];
 }
 
 export interface VlsAssessmentAnswer {

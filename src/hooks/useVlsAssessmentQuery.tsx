@@ -1,6 +1,8 @@
-import { useQuery } from 'react-query';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useSnackbar } from 'notistack';
 import { useAuth } from 'redux/selectors/auth/authSelector';
 import {
+  deleteVlsAssessment,
   getVlsAssessmentById,
   getVlsAssessments,
   getVlsAssessmentSummary,
@@ -36,6 +38,22 @@ export const useVlsAssessmentSummary = (clientKey: string | undefined, filters: 
     () => getVlsAssessmentSummary(filters, superAdminClientKey),
     { ...options, enabled },
   );
+};
+
+export const useDeleteVlsAssessment = (clientKey: string | undefined) => {
+  const queryClient = useQueryClient();
+  const { enqueueSnackbar } = useSnackbar();
+  const superAdminClientKey = useSuperAdminClientKey(clientKey);
+  return useMutation<unknown, unknown, number>((id) => deleteVlsAssessment(id, superAdminClientKey), {
+    onSuccess: () => {
+      enqueueSnackbar('Application deleted successfully', { variant: 'success' });
+      queryClient.invalidateQueries(['vls-assessment', 'list', clientKey]);
+      queryClient.invalidateQueries(['vls-assessment', 'summary', clientKey]);
+    },
+    onError: () => {
+      enqueueSnackbar('Unable to delete application.', { variant: 'error' });
+    },
+  });
 };
 
 export const useVlsAssessment = (clientKey: string | undefined, id: number | null) => {

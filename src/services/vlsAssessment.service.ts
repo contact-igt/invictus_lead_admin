@@ -30,7 +30,16 @@ export const getVlsAssessmentSummary = async (filters: VlsAssessmentFilters, sup
 export const getVlsAssessmentById = async (id: number, superAdminClientKey?: string) =>
   (await get(`/${id}`, {}, superAdminClientKey)) as VlsAssessmentDetailResponse;
 
-export const exportVlsAssessments = async (
+export const deleteVlsAssessment = async (id: number, superAdminClientKey?: string) =>
+  (await _axios(
+    'delete',
+    `${BASE}/${id}`,
+    undefined,
+    'application/json',
+    query({}, superAdminClientKey),
+  )) as { success: boolean };
+
+export const exportVlsAssessments =async (
   filters: VlsAssessmentFilters,
   superAdminClientKey?: string,
 ): Promise<AxiosResponse<Blob>> =>
