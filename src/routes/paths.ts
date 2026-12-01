@@ -40,6 +40,7 @@ export default {
   vlsTaxationLaw: `/${rootPaths.pageRoot}/d/:clientKey/vls/taxation-law`,
   vlsBusinessLaw: `/${rootPaths.pageRoot}/d/:clientKey/vls/business-law`,
   vlsEconomicLaws: `/${rootPaths.pageRoot}/d/:clientKey/vls/economic-laws`,
+  vlsDecodingOfPractice: `/${rootPaths.pageRoot}/d/:clientKey/vls/decoding-of-practice-2`,
 
   // Dynamic client module route
   dynamicTable: `/${rootPaths.pageRoot}/d/:clientKey?/:tableId`,
