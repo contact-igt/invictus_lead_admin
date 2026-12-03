@@ -14,6 +14,7 @@ export interface PhoenixFitnessLead {
   website_data?: Record<string, unknown> | null;
   sheet_sync_status?: string;
   runo_sync_status?: string;
+  chat_notify_status?: string;
 }
 
 export interface CreatePhoenixFitnessLeadPayload {
