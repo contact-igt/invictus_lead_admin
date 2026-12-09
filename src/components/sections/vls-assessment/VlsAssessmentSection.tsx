@@ -30,7 +30,7 @@ import type { VlsAssessmentApplication, VlsAssessmentFilters } from 'types/vlsAs
 import { resolveClientModuleKey } from 'utils/clientModuleResolver';
 import VlsAssessmentDeleteDialog from './VlsAssessmentDeleteDialog';
 import VlsAssessmentDetailDrawer from './VlsAssessmentDetailDrawer';
-import { formatDateTime, STATUS_COLORS, STATUS_LABELS, VLS_ASSESSMENT_COLOR } from './vlsAssessmentUtils';
+import { CALL_TIME_LABELS, formatDateTime, STATUS_COLORS, STATUS_LABELS, VLS_ASSESSMENT_COLOR } from './vlsAssessmentUtils';
 
 const SummaryCard = ({ label, value, icon, loading }: { label: string; value: string | number; icon: string; loading: boolean }) => (
   <Card variant="outlined" sx={{ minWidth: 0, minHeight: 92, borderRadius: 3 }}>
@@ -187,6 +187,8 @@ const VlsAssessmentSection = () => {
     text('professional_status', 'Professional Status', 170),
     text('learning_objective', 'Learning Objective', 230, 1.2),
     text('joining_timeline', 'Joining Timeline', 170),
+    { ...text('wants_advisor_call', 'Advisor Call', 120), valueFormatter: (value: boolean) => value ? 'Yes' : 'No' },
+    { ...text('preferred_call_time', 'Preferred Call Time', 180), valueFormatter: (value: string | null) => value ? CALL_TIME_LABELS[value] ?? value : '-' },
     {
       field: 'assessment_status',
       headerName: 'Assessment',

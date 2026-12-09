@@ -9,6 +9,8 @@ export interface VlsAssessmentApplication {
   professional_status: string;
   learning_objective: string | null;
   joining_timeline: string | null;
+  wants_advisor_call: boolean;
+  preferred_call_time: string | null;
   contact_consent: boolean;
   marketing_consent: boolean;
   assessment_status: VlsAssessmentStatus;
