@@ -1,7 +1,7 @@
 import { Alert, Box, CircularProgress, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import IconifyIcon from 'components/base/IconifyIcon';
 import { useVlsAssessment } from 'hooks/useVlsAssessmentQuery';
-import { formatDateTime, STATUS_LABELS } from './vlsAssessmentUtils';
+import { CALL_TIME_LABELS, formatDateTime, STATUS_LABELS } from './vlsAssessmentUtils';
 
 interface Props {
   clientKey: string | undefined;
@@ -53,6 +53,8 @@ const VlsAssessmentDetailDrawer = ({ clientKey, applicationId, onClose }: Props)
             <Field label="Professional Status" value={application.professional_status} />
             <Field label="Learning Objective" value={application.learning_objective ?? ''} />
             <Field label="Joining Timeline" value={application.joining_timeline ?? ''} />
+            <Field label="Advisor Call" value={application.wants_advisor_call ? 'Yes' : 'No'} />
+            <Field label="Preferred Call Time" value={CALL_TIME_LABELS[application.preferred_call_time ?? ''] ?? application.preferred_call_time ?? ''} />
             <Field label="Marketing Consent" value={application.marketing_consent ? 'Yes' : 'No'} />
             <Field label="Assessment Status" value={STATUS_LABELS[application.assessment_status]} />
             <Field label="Registered At" value={formatDateTime(application.createdAt)} />
