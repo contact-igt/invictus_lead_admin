@@ -67,7 +67,7 @@ const SummaryCard = ({ label, value, icon, loading }: { label: string; value: st
   </Card>
 );
 
-const VlsAssessmentSection = () => {
+const VlsAssessmentSection = ({ pageKey = 'decoding-of-practice', title = 'Decoding of Practice 2' }: { pageKey?: string; title?: string }) => {
   const { clientKey } = useParams<{ clientKey: string }>();
   const { user } = useAuth();
   const { enqueueSnackbar } = useSnackbar();
@@ -89,6 +89,7 @@ const VlsAssessmentSection = () => {
   }, [searchInput]);
 
   const filters: VlsAssessmentFilters = {
+    page_key: pageKey,
     search: search || undefined,
     status: status || undefined,
     registered_start_date: startDate || undefined,
@@ -134,7 +135,7 @@ const VlsAssessmentSection = () => {
       const response = await exportVlsAssessments(filters, user?.role === 'super-admin' ? clientKey : undefined);
       saveAs(
         new Blob([response.data], { type: 'text/csv;charset=utf-8' }),
-        `decoding-of-practice-2-${dayjs().format('YYYY-MM-DD')}.csv`,
+        `${pageKey === 'criminal-judge' ? 'criminal-judge' : 'decoding-of-practice-2'}-${dayjs().format('YYYY-MM-DD')}.csv`,
       );
     } catch {
       enqueueSnackbar('Unable to export applications.', { variant: 'error' });
@@ -243,7 +244,7 @@ const VlsAssessmentSection = () => {
             </Box>
             <Box minWidth={0}>
               <Typography variant="h4" fontWeight={750} sx={{ fontSize: { xs: '1.55rem', md: '2rem' } }}>
-                Decoding of Practice 2
+                {title}
               </Typography>
               <Typography variant="body2" color="text.secondary" mt={0.35}>
                 Review assessment registrations and answers
@@ -329,7 +330,7 @@ const VlsAssessmentSection = () => {
             </Button>
           }
         >
-          Unable to load Decoding of Practice 2 applications.
+          Unable to load {title} applications.
         </Alert>
       ) : (
         <Paper variant="outlined" sx={{ minWidth: 0, borderRadius: 3, overflow: 'hidden' }}>

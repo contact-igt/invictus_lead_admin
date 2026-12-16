@@ -58,6 +58,7 @@ const VlsTaxationLawPage = lazy(() => import('pages/vls/taxation-law'));
 const VlsBusinessLawPage = lazy(() => import('pages/vls/business-law'));
 const VlsEconomicLawsPage = lazy(() => import('pages/vls/economic-laws'));
 const VlsDecodingOfPracticePage = lazy(() => import('pages/vls/decoding-of-practice-2'));
+const VlsCriminalJudgeAssessmentPage = lazy(() => import('pages/vls/criminal-judge-assessment'));
 const GeneralEnquiriesPage = lazy(() => import('pages/enquiries/GeneralEnquiriesPage'));
 const CareersApplicationsPage = lazy(() => import('pages/enquiries/CareersApplicationsPage'));
 
@@ -198,6 +199,10 @@ const router = createBrowserRouter(
             {
               path: paths.vlsDecodingOfPractice,
               element: <VlsDecodingOfPracticePage />,
+            },
+            {
+              path: paths.vlsCriminalJudgeAssessment,
+              element: <VlsCriminalJudgeAssessmentPage />,
             },
             {
               path: paths.enquiries,

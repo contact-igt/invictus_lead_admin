@@ -18,6 +18,7 @@ export interface VlsAssessmentApplication {
   started_at: string | null;
   completed_at: string | null;
   sheet_sync_status: string;
+  page_key: string;
   createdAt: string;
   /** Sent by the list only, and empty until the assessment is submitted. */
   answers?: VlsAssessmentAnswer[];
@@ -30,6 +31,7 @@ export interface VlsAssessmentAnswer {
 }
 
 export interface VlsAssessmentFilters {
+  page_key?: string;
   search?: string;
   status?: string;
   registered_start_date?: string;
