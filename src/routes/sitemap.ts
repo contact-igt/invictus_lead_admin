@@ -165,6 +165,11 @@ const generateDynamicClientMenus = (): MenuItem[] => {
         path: `/pages/d/${clientKey}/vls/decoding-of-practice-2`,
       });
       items.push({
+        name: 'Criminal Judge Assessment',
+        pathName: `/pages/d/${clientKey}/vls/criminal-judge-assessment`,
+        path: `/pages/d/${clientKey}/vls/criminal-judge-assessment`,
+      });
+      items.push({
         name: 'Law Practice Enrollments',
         pathName: `/pages/d/${clientKey}/vls/law-practice`,
         path: `/pages/d/${clientKey}/vls/law-practice`,
