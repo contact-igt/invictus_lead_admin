@@ -354,6 +354,8 @@ export interface BirthwaveDashboard {
   };
   leads_over_time: Array<{ date: string; count: number }>;
   lead_sources: Array<{ source: string; count: number; percentage: number }>;
+  available_sources?: string[];
+  source_filter_options?: Array<{ value: string; label: string; group: 'lead_source' | 'landing_page' | 'utm_source'; count: number }>;
   doctor_wise_appointments: Array<{ doctorId: number; name: string; specialty: string | null; appointmentCount: number }>;
   pipeline: Array<{ status: string; count: number }>;
   recent_leads: BirthwaveLead[];
@@ -389,6 +391,9 @@ export interface BirthwaveOperationalDashboard {
   range: { preset: string; start: string; end: string };
   kpis: Record<string, number>;
   lead_sources: Array<{ source: string; count: number }>;
+  origin_sources?: Array<{ source: string; count: number }>;
+  utm_sources?: Array<{ source: string; count: number }>;
+  attribution_sources?: Array<{ source: string; count: number }>;
   service_breakdown: Array<{ service: string; count: number }>;
   team_summary: Array<{ team: { id: number; name: string; code: string }; assigned_leads: number; tasks_due: number; completed_today: number; overdue: number; open_attention: number }>;
   telecaller_summary: Array<{ owner: { id: number; username: string; email: string }; tasks_today: number; completed: number; remaining: number; overdue: number; active_leads: number }>;
@@ -467,6 +472,8 @@ export const BirthwaveApis = {
 
   getLeads: (clientKey: string | undefined, params: Record<string, unknown> = {}) =>
     _axios('get', '/birthwave/leads', undefined, undefined, withClientKey(params, clientKey)),
+  getLeadUtmSources: (clientKey: string | undefined, params: Record<string, unknown> = {}) =>
+    _axios('get', '/birthwave/leads/utm-sources', undefined, undefined, withClientKey(params, clientKey)),
   exportLeads: (clientKey: string | undefined, params: Record<string, unknown> = {}) =>
     _axios('get', '/birthwave/leads/export', undefined, 'application/json', withClientKey(params, clientKey), {
       responseType: 'blob',

@@ -44,6 +44,25 @@ export const LEAD_SOURCE_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
+export const formatBirthwaveUtmSourceLabel = (value: string) => {
+  const normalized = value.trim().toLowerCase();
+  if (normalized === 'ig' || normalized.includes('instagram')) return 'Instagram';
+  if (['fb', 'fbook', 'meta', 'messenger'].includes(normalized) || normalized.includes('facebook')) return 'Facebook';
+  if (normalized.includes('youtube') || normalized === 'youtu.be') return 'YouTube';
+  if (normalized.includes('google')) return 'Google';
+  if (normalized === 'tt' || normalized.includes('tiktok') || normalized.includes('tik-tok') || normalized.includes('bytedance')) return 'TikTok';
+  if (normalized === 'snap' || normalized.includes('snapchat')) return 'Snapchat';
+  if (normalized === 'x' || normalized.includes('twitter')) return 'X / Twitter';
+  if (normalized.includes('linkedin')) return 'LinkedIn';
+  if (normalized.includes('pinterest')) return 'Pinterest';
+  if (normalized.includes('reddit')) return 'Reddit';
+  if (normalized.includes('whatsapp')) return 'WhatsApp';
+  if (normalized.includes('bing') || normalized.includes('microsoft')) return 'Bing';
+  if (normalized.includes('yandex')) return 'Yandex';
+  if (normalized === 'direct' || normalized === '(direct)') return 'Direct';
+  return value.trim();
+};
+
 export const WEBSITE_SOURCE_LABELS: Record<string, string> = {
   birthwave_website: 'Website Inquiries',
   birthwave_workshop: 'Childbirth Workshop',

@@ -368,6 +368,7 @@ const NextActionPanel = ({ lead, clientKey, enabled }: { lead: BirthwaveLead; cl
 };
 
 const LeadDetailPage = () => {
+  const showLeadOperations = false;
   const { hasScope, scopedClientKey, activeClientKey } = useBirthwaveScope();
   const { leadId } = useParams<{ leadId: string }>();
   const navigate = useNavigate();
@@ -546,9 +547,14 @@ const LeadDetailPage = () => {
               <InfoRow label="Service" value={lead.service || '—'} />
               <InfoRow label="Source Page" value={lead.source_key || '—'} />
               <InfoRow label="Campaign" value={String(lead.integration_metadata?.campaign || '—')} />
+              <InfoRow label="UTM Source" value={String(lead.integration_metadata?.utm_source || '—')} />
+              <InfoRow label="UTM Medium" value={String(lead.integration_metadata?.utm_medium || '—')} />
+              <InfoRow label="UTM Campaign" value={String(lead.integration_metadata?.utm_campaign || '—')} />
+              <InfoRow label="UTM Content" value={String(lead.integration_metadata?.utm_content || '—')} />
+              <InfoRow label="UTM Term" value={String(lead.integration_metadata?.utm_term || '—')} />
               <InfoRow label="Source" value={lead.source ? LEAD_SOURCE_LABELS[lead.source] || lead.source : '—'} />
               {lead.source_provider && !isRepliLead && <InfoRow label="Provider" value={lead.source_provider} />}
-              <InfoRow label="Assigned Doctor" value={lead.assignedDoctor?.name || 'Unassigned'} />
+              {originView !== 'clinic_registration' && <InfoRow label="Assigned Doctor" value={lead.assignedDoctor?.name || 'Unassigned'} />}
             </Box>
             <Box>
               <InfoRow label="Created" value={formatDate(lead.created_at)} />
@@ -604,10 +610,10 @@ const LeadDetailPage = () => {
           )}
         </Box>
 
-        <AssignmentPanel lead={lead} clientKey={scopedClientKey} enabled={hasScope} />
-        <NextActionPanel lead={lead} clientKey={scopedClientKey} enabled={hasScope} />
-        <AppointmentsPanel lead={lead} clientKey={scopedClientKey} doctors={doctors} enabled={hasScope} />
-        <Box sx={{ ...cardSx, mt: 2.5 }}>
+        {showLeadOperations && <AssignmentPanel lead={lead} clientKey={scopedClientKey} enabled={hasScope} />}
+        {showLeadOperations && <NextActionPanel lead={lead} clientKey={scopedClientKey} enabled={hasScope} />}
+        {showLeadOperations && <AppointmentsPanel lead={lead} clientKey={scopedClientKey} doctors={doctors} enabled={hasScope} />}
+        {showLeadOperations && <Box sx={{ ...cardSx, mt: 2.5 }}>
           <Typography sx={{ fontSize: '0.95rem', fontWeight: 700, color: TEXT_DARK }}>Outcome History</Typography>
           <Typography sx={{ color: TEXT_MUTED, fontSize: '0.78rem', mb: 1.25 }}>Manual interaction evidence and business dispositions.</Typography>
           {outcomes.length === 0 ? <Typography sx={{ color: TEXT_MUTED, fontSize: '0.82rem' }}>No outcomes recorded yet.</Typography> : <Stack direction="column" spacing={1}>
@@ -616,7 +622,7 @@ const LeadDetailPage = () => {
               <Typography sx={{ color: TEXT_MUTED, fontSize: '0.75rem' }}>{outcome.evidence_source} {outcome.next_action_type ? `· Next: ${taskLabel(outcome.next_action_type)}` : ''}{outcome.notes ? ` · ${outcome.notes}` : ''}</Typography>
             </Box>)}
           </Stack>}
-        </Box>
+        </Box>}
 
         {isRepliLead && (
           <Box sx={{ ...cardSx, mb: 2.5 }}>

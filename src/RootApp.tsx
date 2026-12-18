@@ -13,7 +13,18 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import ScreenGuard from 'screenGuard';
 import ErrorBoundary from 'components/common/ErrorBoundary';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // A 429 is an explicit server backoff signal; retrying immediately only
+      // adds load and keeps other requests from succeeding.
+      retry: (failureCount, error: any) => {
+        if (error?.response?.status === 429) return false;
+        return failureCount < 2;
+      },
+    },
+  },
+});
 
 // ColorModeProvider handles theme selection and provides `useColorMode` hook
 
