@@ -34,7 +34,7 @@ const kpiCardSx = { ...cardSx, flex: '1 1 150px', minWidth: 150 };
 const DASHBOARD_SOURCE_LABELS: Record<string, string> = { ...LEAD_SOURCE_LABELS, meta_ads: 'Facebook / Meta Ads' };
 const PLATFORM_SOURCE_LABELS: Record<string, string> = {
   instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', google: 'Google', tiktok: 'TikTok',
-  snapchat: 'Snapchat', x: 'X / Twitter', linkedin: 'LinkedIn', pinterest: 'Pinterest', reddit: 'Reddit',
+  snapchat: 'Snapchat', x: 'X', linkedin: 'LinkedIn', pinterest: 'Pinterest', reddit: 'Reddit',
   whatsapp: 'WhatsApp', bing: 'Bing', yandex: 'Yandex', direct: 'Direct',
 };
 const dashboardSourceLabel = (value: string) => value.startsWith('platform:')
@@ -296,7 +296,7 @@ const DashboardPage = () => {
             {(dashboard?.source_filter_options ?? [])
               .filter((option) => option.group === 'utm_source')
               .map((option) => (
-                <MenuItem key={option.value} value={option.value}>
+                <MenuItem key={option.value} value={option.value} title={option.value.startsWith('utm:') ? `UTM source: ${option.value.slice(4)}` : undefined}>
                   {sourceOptionLabel(option)} ({option.count})
                 </MenuItem>
               ))}
