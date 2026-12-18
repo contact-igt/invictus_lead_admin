@@ -46,21 +46,27 @@ export const LEAD_SOURCE_LABELS: Record<string, string> = {
 
 export const formatBirthwaveUtmSourceLabel = (value: string) => {
   const normalized = value.trim().toLowerCase();
-  if (normalized === 'ig' || normalized.includes('instagram')) return 'Instagram';
-  if (['fb', 'fbook', 'meta', 'messenger'].includes(normalized) || normalized.includes('facebook')) return 'Facebook';
-  if (normalized.includes('youtube') || normalized === 'youtu.be') return 'YouTube';
+  if (normalized === 'ig' || normalized.includes('instagram') || normalized === 'instagr.am') return 'Instagram';
+  if (['fb', 'fbook', 'meta', 'messenger', 'fb.com', 'fb.me'].includes(normalized) || normalized.includes('facebook')) return 'Facebook';
+  if (normalized === 'yt' || normalized.includes('youtube') || normalized === 'youtu.be') return 'YouTube';
   if (normalized.includes('google')) return 'Google';
   if (normalized === 'tt' || normalized.includes('tiktok') || normalized.includes('tik-tok') || normalized.includes('bytedance')) return 'TikTok';
   if (normalized === 'snap' || normalized.includes('snapchat')) return 'Snapchat';
-  if (normalized === 'x' || normalized.includes('twitter')) return 'X / Twitter';
-  if (normalized.includes('linkedin')) return 'LinkedIn';
-  if (normalized.includes('pinterest')) return 'Pinterest';
-  if (normalized.includes('reddit')) return 'Reddit';
-  if (normalized.includes('whatsapp')) return 'WhatsApp';
+  if (['x', 'x.com', 't.co'].includes(normalized) || normalized.includes('twitter')) return 'X';
+  if (normalized.includes('linkedin') || normalized === 'lnkd.in') return 'LinkedIn';
+  if (normalized.includes('pinterest') || normalized === 'pin.it') return 'Pinterest';
+  if (normalized.includes('reddit') || normalized === 'redd.it') return 'Reddit';
+  if (normalized.includes('whatsapp') || normalized === 'wa.me') return 'WhatsApp';
   if (normalized.includes('bing') || normalized.includes('microsoft')) return 'Bing';
   if (normalized.includes('yandex')) return 'Yandex';
   if (normalized === 'direct' || normalized === '(direct)') return 'Direct';
-  return value.trim();
+  const cleaned = value.trim()
+    .replace(/^https?:\/\//i, '')
+    .split(/[/?#]/, 1)[0]
+    .replace(/^www\./i, '');
+  const withoutPublicSuffix = cleaned.replace(/\.(?:com\.au|co\.uk|org\.uk|com\.in|co\.in|co\.nz|com\.br|com\.sg|com|org|net|io|co|ai|in|app|dev|edu|gov|biz|info)$/i, '');
+  const readable = (withoutPublicSuffix || cleaned).replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return readable.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
 };
 
 export const WEBSITE_SOURCE_LABELS: Record<string, string> = {

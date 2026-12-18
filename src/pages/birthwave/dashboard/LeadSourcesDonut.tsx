@@ -30,7 +30,7 @@ const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick, sourceL
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
-        formatter: (p: any) => `${sourceLabel(p.name)}: ${p.value} (${p.percent}%)`,
+          formatter: (p: any) => `${sourceLabel(p.name)}${String(p.name).startsWith('utm:') ? ` [${String(p.name).slice(4)}]` : ''}: ${p.value} (${p.percent}%)`,
       },
       series: [
         {
@@ -125,6 +125,7 @@ const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick, sourceL
                   '&:hover': onSourceClick ? { bgcolor: 'var(--bw-hover)' } : undefined,
                   '&:focus-visible': onSourceClick ? { outline: '2px solid #29AF81', outlineOffset: 1 } : undefined,
                 }}
+                title={s.source.startsWith('utm:') ? `UTM source: ${s.source.slice(4)}` : sourceLabel(s.source)}
               >
                 <Box
                   sx={{
