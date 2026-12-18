@@ -4,7 +4,7 @@ import { Box, Button, MenuItem, Select, Skeleton, Stack, Typography } from '@mui
 import { Icon } from '@iconify/react';
 import { useBirthwaveScope } from '../useBirthwaveScope';
 import { useBirthwaveDashboardQuery, useBirthwaveDoctorsQuery } from 'components/hooks/useBirthwaveQuery';
-import { LEAD_SOURCE_LABELS } from '../constants';
+import { formatBirthwaveUtmSourceLabel, LEAD_SOURCE_LABELS, WEBSITE_SOURCE_LABELS } from '../constants';
 import { cardSx, GREEN, TEXT_DARK, TEXT_MUTED } from './ui';
 import { buildClientPortalPath } from 'routes/paths';
 import {
@@ -31,6 +31,39 @@ interface KpiConfig {
 }
 
 const kpiCardSx = { ...cardSx, flex: '1 1 150px', minWidth: 150 };
+const DASHBOARD_SOURCE_LABELS: Record<string, string> = { ...LEAD_SOURCE_LABELS, meta_ads: 'Facebook / Meta Ads' };
+const PLATFORM_SOURCE_LABELS: Record<string, string> = {
+  instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', google: 'Google', tiktok: 'TikTok',
+  snapchat: 'Snapchat', x: 'X / Twitter', linkedin: 'LinkedIn', pinterest: 'Pinterest', reddit: 'Reddit',
+  whatsapp: 'WhatsApp', bing: 'Bing', yandex: 'Yandex', direct: 'Direct',
+};
+const dashboardSourceLabel = (value: string) => value.startsWith('platform:')
+  ? PLATFORM_SOURCE_LABELS[value.slice('platform:'.length)] || value.slice('platform:'.length)
+  : value.startsWith('landing:')
+    ? WEBSITE_SOURCE_LABELS[value.slice('landing:'.length)] || value.slice('landing:'.length)
+    : value.startsWith('source:')
+      ? DASHBOARD_SOURCE_LABELS[value.slice('source:'.length)] || value.slice('source:'.length)
+    : value.startsWith('utm:')
+      ? formatBirthwaveUtmSourceLabel(value.slice(4))
+      : DASHBOARD_SOURCE_LABELS[value] || value;
+const sourceFilterParams = (value: string): Record<string, string> => {
+  if (value.startsWith('platform:')) return { utm_source_group: value.slice('platform:'.length) };
+  if (value.startsWith('landing:')) return { source_provider: value.slice('landing:'.length) };
+  if (value.startsWith('utm:')) return { utm_source: value.slice('utm:'.length) };
+  if (value === 'website') return { source_kind: 'website' };
+  if (value === 'source:website') return { source_kind: 'website' };
+  if (value.startsWith('source:')) return { source: value.slice('source:'.length) };
+  return value ? { source: value } : {};
+};
+const sourceOptionLabel = (option: { value: string; label: string }) => {
+  if (option.value.startsWith('landing:')) {
+    const key = option.value.slice('landing:'.length);
+    return WEBSITE_SOURCE_LABELS[key] || option.label;
+  }
+  if (option.value.startsWith('platform:')) return dashboardSourceLabel(option.value);
+  if (option.value.startsWith('source:')) return DASHBOARD_SOURCE_LABELS[option.value.slice('source:'.length)] || option.label;
+  return dashboardSourceLabel(option.value);
+};
 
 const KpiSkeleton = () => (
   <Box sx={kpiCardSx}>
@@ -118,7 +151,7 @@ const DashboardPage = () => {
   const [addLeadOpen, setAddLeadOpen] = useState(false);
   const [source, setSource] = useState('');
 
-  const preset = (searchParams.get('range') as DateRangePreset) || 'today';
+  const preset = (searchParams.get('range') as DateRangePreset) || 'all';
   const customFrom = searchParams.get('from') || '';
   const customTo = searchParams.get('to') || '';
 
@@ -155,10 +188,11 @@ const DashboardPage = () => {
 
   const dashboardParams = useMemo(
     () => ({
+      range: preset,
       ...(resolvedRange ? { start_date: resolvedRange.startDate, end_date: resolvedRange.endDate } : {}),
-      ...(source ? { source } : {}),
+      ...sourceFilterParams(source),
     }),
-    [resolvedRange, source],
+    [preset, resolvedRange, source],
   );
 
   const { data: dashboard, isLoading } = useBirthwaveDashboardQuery(scopedClientKey, dashboardParams, {
@@ -174,9 +208,22 @@ const DashboardPage = () => {
     );
   }
 
+  const leadListParams = (extra: Record<string, string> = {}) => {
+    const params = new URLSearchParams();
+    if (resolvedRange) {
+      params.set('range', 'custom');
+      params.set('from', resolvedRange.startDate);
+      params.set('to', resolvedRange.endDate);
+    } else if (preset === 'all') {
+      params.set('range', 'all');
+    }
+    Object.entries(sourceFilterParams(source)).forEach(([key, value]) => params.set(key, value));
+    Object.entries(extra).forEach(([key, value]) => params.set(key, value));
+    return params;
+  };
+
   const goToLeads = (extra: Record<string, string> = {}) => {
-    const params = new URLSearchParams({ ...(resolvedRange ? { from: resolvedRange.startDate, to: resolvedRange.endDate } : {}), ...extra });
-    navigate(`${buildClientPortalPath(activeClientKey, 'leads')}?${params.toString()}`);
+    navigate(`${buildClientPortalPath(activeClientKey, 'leads')}?${leadListParams(extra).toString()}`);
   };
 
   const goToAppointments = (extra: Record<string, string> = {}) => {
@@ -187,6 +234,14 @@ const DashboardPage = () => {
   const kpis = dashboard?.kpis;
   const operational = dashboard?.operational;
   const op = operational?.kpis || {};
+  const dashboardUtmSources = (operational?.utm_sources || [])
+    .filter((row) => row.source !== 'clinic_registration' && !row.source.startsWith('clinic:'));
+  const donutSourceTotal = dashboardUtmSources.reduce((total, row) => total + row.count, 0);
+  const dashboardOriginSources = (operational?.origin_sources || []).filter((row) => row.source !== 'clinic_registration' && !row.source.startsWith('clinic:'));
+  const utmSourceDonutData = dashboardUtmSources.map((row) => ({
+    ...row,
+    percentage: donutSourceTotal ? Math.round((row.count / donutSourceTotal) * 1000) / 10 : 0,
+  }));
   const kpiCards: KpiConfig[] = [
     ['new_leads', 'New Leads', 'solar:user-plus-rounded-linear', '#2563EB'], ['assigned_leads', 'Assigned Leads', 'hugeicons:user-check-02', GREEN], ['unassigned_leads', 'Unassigned Leads', 'hugeicons:user-question-02', '#EF4444'], ['tasks_due_today', 'Tasks Due Today', 'hugeicons:task-02', '#F59E0B'], ['tasks_completed_today', 'Tasks Completed Today', 'solar:check-circle-linear', '#16A34A'], ['overdue_tasks', 'Overdue Tasks', 'solar:alarm-linear', '#EF4444'], ['follow_ups_due', 'Follow-ups Due', 'solar:clock-circle-linear', '#7C3AED'], ['appointments_today', 'Appointments Today', 'solar:calendar-mark-linear', '#0EA5E9'], ['appointments_completed_attended', 'Completed / Attended', 'solar:check-circle-linear', '#16A34A'], ['no_shows', 'No Shows', 'solar:close-circle-linear', '#EF4444'], ['open_attention', 'Open Needs Attention', 'hugeicons:alert-02', '#DC2626'], ['lost_leads', 'Lost Leads', 'solar:archive-down-minimalistic-linear', '#64748B'], ['invalid_leads', 'Invalid Leads', 'solar:danger-triangle-linear', '#64748B'],
   ].map(([id, label, icon, color]) => ({ id, label, value: op[id] ?? 0, icon, color, trend: null }));
@@ -221,6 +276,7 @@ const DashboardPage = () => {
           <DateRangeControl
             preset={preset}
             onPresetChange={setPreset}
+            showAllOption
             customFrom={customFrom}
             customTo={customTo}
             onCustomFromChange={setCustomFrom}
@@ -233,12 +289,17 @@ const DashboardPage = () => {
             value={source}
             onChange={(e) => setSource(e.target.value)}
             sx={{ height: 38, fontSize: '0.8rem', minWidth: 0, width: { xs: '100%', sm: 150 } }}
+            MenuProps={{ PaperProps: { sx: { maxHeight: 480 } } }}
             inputProps={{ 'aria-label': 'Filter by source' }}
           >
             <MenuItem value="">All Sources</MenuItem>
-            {Object.entries(LEAD_SOURCE_LABELS).map(([value, label]) => (
-              <MenuItem key={value} value={value}>{label}</MenuItem>
-            ))}
+            {(dashboard?.source_filter_options ?? [])
+              .filter((option) => option.group === 'utm_source')
+              .map((option) => (
+                <MenuItem key={option.value} value={option.value}>
+                  {sourceOptionLabel(option)} ({option.count})
+                </MenuItem>
+              ))}
           </Select>
 
           <Button
@@ -284,7 +345,16 @@ const DashboardPage = () => {
           </>
         ) : (
           <>
-        <Box sx={{ ...cardSx, p: 2.25 }}><Typography sx={{ fontWeight: 800, color: TEXT_DARK, mb: 1.5 }}>Lead Sources</Typography>{(operational?.lead_sources || []).slice(0, 8).map((row) => <Stack key={row.source} direction="row" justifyContent="space-between" sx={{ py: 0.55 }}><Typography variant="body2" color="text.secondary">{row.source}</Typography><Typography variant="body2" fontWeight={800}>{row.count}</Typography></Stack>)}{!operational?.lead_sources?.length && <Typography variant="body2" color="text.secondary">No leads in this range.</Typography>}</Box>
+        <Box sx={{ ...cardSx, p: 2.25 }}>
+          <Typography sx={{ fontWeight: 800, color: TEXT_DARK, mb: 1.5 }}>Website &amp; Landing Pages</Typography>
+          {dashboardOriginSources.slice(0, 8).map((row) => (
+            <Stack key={row.source} direction="row" justifyContent="space-between" sx={{ py: 0.55 }}>
+              <Typography variant="body2" color="text.secondary">{dashboardSourceLabel(row.source)}</Typography>
+              <Typography variant="body2" fontWeight={800}>{row.count}</Typography>
+            </Stack>
+          ))}
+          {!dashboardOriginSources.length && <Typography variant="body2" color="text.secondary">No website or landing-page leads in this range.</Typography>}
+        </Box>
         <Box sx={{ ...cardSx, p: 2.25 }}><Typography sx={{ fontWeight: 800, color: TEXT_DARK, mb: 1.5 }}>Services</Typography>{(operational?.service_breakdown || []).slice(0, 8).map((row) => <Stack key={row.service} direction="row" justifyContent="space-between" sx={{ py: 0.55 }}><Typography variant="body2" color="text.secondary">{row.service}</Typography><Typography variant="body2" fontWeight={800}>{row.count}</Typography></Stack>)}{!operational?.service_breakdown?.length && <Typography variant="body2" color="text.secondary">No services in this range.</Typography>}</Box>
         <Box sx={{ ...cardSx, p: 2.25 }}><Typography sx={{ fontWeight: 800, color: TEXT_DARK, mb: 1.5 }}>Appointments Today</Typography>{Object.entries(operational?.appointment_summary || {}).map(([key, value]) => <Stack key={key} direction="row" justifyContent="space-between" sx={{ py: 0.55 }}><Typography variant="body2" color="text.secondary">{key.replace(/_/g, ' ')}</Typography><Typography variant="body2" fontWeight={800}>{value}</Typography></Stack>)}</Box>
           </>
@@ -303,10 +373,11 @@ const DashboardPage = () => {
       >
         <LeadsOverTimeChart points={dashboard?.leads_over_time ?? []} loading={isLoading} />
         <LeadSourcesDonut
-          sources={dashboard?.lead_sources ?? []}
-          totalLeads={kpis?.total_leads ?? 0}
+          sources={utmSourceDonutData}
+          totalLeads={donutSourceTotal}
           loading={isLoading}
-          onSourceClick={(src) => goToLeads({ source: src })}
+          onSourceClick={(src) => goToLeads(sourceFilterParams(src))}
+          sourceLabel={dashboardSourceLabel}
         />
         <DoctorAppointments
           clientKey={activeClientKey}
@@ -334,7 +405,12 @@ const DashboardPage = () => {
           '& > *': { minWidth: 0 },
         }}
       >
-        <RecentLeadsTable clientKey={activeClientKey} leads={dashboard?.recent_leads ?? []} loading={isLoading} />
+        <RecentLeadsTable
+          clientKey={activeClientKey}
+          leads={dashboard?.recent_leads ?? []}
+          viewAllHref={`${buildClientPortalPath(activeClientKey, 'leads')}?${leadListParams().toString()}`}
+          loading={isLoading}
+        />
         <RightRailPanels
           clientKey={activeClientKey}
           followUps={dashboard?.follow_up_reminders ?? []}

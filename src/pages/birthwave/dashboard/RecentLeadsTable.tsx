@@ -9,6 +9,7 @@ import { cardSx, sectionTitleSx, GREEN, TEXT_DARK, TEXT_MUTED, CARD_BORDER } fro
 interface RecentLeadsTableProps {
   clientKey: string;
   leads: BirthwaveLead[];
+  viewAllHref?: string;
   loading?: boolean;
 }
 
@@ -18,15 +19,21 @@ interface RecentLeadsTableProps {
 // — the task engine schedules a FOLLOW_UP task and never touches it — so the
 // cell was empty on every recent lead. Live follow-ups are in the Follow-ups
 // right-rail panel (task-sourced), on the Follow-ups page, and on Lead Detail.
-const COLUMNS = ['Name', 'Service', 'Source', 'Status', 'Assigned To', 'Action'];
+const COLUMNS = ['Name', 'Service', 'Source', 'Status', 'Action'];
 
-const RecentLeadsTable = ({ clientKey, leads, loading }: RecentLeadsTableProps) => {
+const RecentLeadsTable = ({ clientKey, leads, viewAllHref, loading }: RecentLeadsTableProps) => {
   const navigate = useNavigate();
 
-  const hrefFor = (lead: BirthwaveLead) =>
-    lead.kind === 'website' && lead.source_key
-      ? `${buildClientPortalPath(clientKey, 'leads')}?view=${lead.source_key}`
-      : buildClientPortalPath(clientKey, `leads/${lead.id}`);
+  const hrefFor = (lead: BirthwaveLead) => {
+    if (lead.kind === 'website' && lead.source_key) {
+      return `${buildClientPortalPath(clientKey, 'leads')}?view=${encodeURIComponent(lead.source_key)}`;
+    }
+    const detailView = lead.source_provider === 'CLINIC_REGISTRATION'
+      ? 'clinic_registration'
+      : lead.source_provider?.startsWith('birthwave_') ? lead.source_provider : '';
+    const suffix = detailView ? `?view=${encodeURIComponent(detailView)}` : '';
+    return `${buildClientPortalPath(clientKey, `leads/${lead.id}`)}${suffix}`;
+  };
 
   return (
   <Box sx={cardSx}>
@@ -34,7 +41,7 @@ const RecentLeadsTable = ({ clientKey, leads, loading }: RecentLeadsTableProps) 
       <Typography sx={sectionTitleSx}>Recent Leads</Typography>
       <MuiLink
         component={Link}
-        to={buildClientPortalPath(clientKey, 'leads')}
+        to={viewAllHref || buildClientPortalPath(clientKey, 'leads')}
         sx={{ fontSize: '0.78rem', fontWeight: 600, color: GREEN, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
       >
         View all
@@ -59,7 +66,7 @@ const RecentLeadsTable = ({ clientKey, leads, loading }: RecentLeadsTableProps) 
       </Typography>
     ) : (
       <Box sx={{ overflowX: 'auto' }}>
-        <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', minWidth: 640 }}>
+        <Box component="table" sx={{ width: '100%', borderCollapse: 'collapse', minWidth: 540 }}>
           <Box component="thead">
             <Box component="tr">
               {COLUMNS.map((col) => (
@@ -124,9 +131,6 @@ const RecentLeadsTable = ({ clientKey, leads, loading }: RecentLeadsTableProps) 
                         height: 22,
                       }}
                     />
-                  </Box>
-                  <Box component="td" sx={{ py: 1.15, pr: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>
-                    {lead.assignedDoctor?.name || 'Unassigned'}
                   </Box>
                   <Box component="td" sx={{ py: 1.15, borderBottom: '1px solid', borderColor: CARD_BORDER }}>
                     <IconButton

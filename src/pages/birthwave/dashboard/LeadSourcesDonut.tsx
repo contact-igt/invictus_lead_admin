@@ -18,9 +18,10 @@ interface LeadSourcesDonutProps {
   totalLeads: number;
   loading?: boolean;
   onSourceClick?: (source: string) => void;
+  sourceLabel?: (source: string) => string;
 }
 
-const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick }: LeadSourcesDonutProps) => {
+const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick, sourceLabel = (source) => LEAD_SOURCE_LABELS[source] || source }: LeadSourcesDonutProps) => {
   const { mode } = useColorMode();
   const sliceBorder = mode === 'dark' ? '#0D1410' : '#fff';
 
@@ -29,7 +30,7 @@ const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick }: LeadS
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'item',
-        formatter: (p: any) => `${LEAD_SOURCE_LABELS[p.name] || p.name}: ${p.value} (${p.percent}%)`,
+        formatter: (p: any) => `${sourceLabel(p.name)}: ${p.value} (${p.percent}%)`,
       },
       series: [
         {
@@ -46,7 +47,7 @@ const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick }: LeadS
         },
       ],
     }),
-    [sources, sliceBorder],
+    [sources, sliceBorder, sourceLabel],
   );
 
   return (
@@ -98,7 +99,7 @@ const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick }: LeadS
           <Stack
             direction="column"
             spacing={0.75}
-            sx={{ width: { xs: '100%', sm: 0 }, minWidth: 0, flex: '1 1 0' }}
+            sx={{ width: { xs: '100%', sm: 0 }, minWidth: 0, maxHeight: 224, overflowY: 'auto', flex: '1 1 0' }}
           >
             {sources.map((s, i) => (
               <Stack
@@ -109,7 +110,7 @@ const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick }: LeadS
                 onClick={() => onSourceClick?.(s.source)}
                 role={onSourceClick ? 'button' : undefined}
                 tabIndex={onSourceClick ? 0 : undefined}
-                aria-label={onSourceClick ? `View leads from ${s.source}` : undefined}
+                aria-label={onSourceClick ? `View leads from ${sourceLabel(s.source)}` : undefined}
                 onKeyDown={(e) => {
                   if (onSourceClick && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault();
@@ -135,7 +136,7 @@ const LeadSourcesDonut = ({ sources, totalLeads, loading, onSourceClick }: LeadS
                   }}
                 />
                 <Typography noWrap sx={{ fontSize: '0.8rem', color: TEXT_DARK, minWidth: 0, flexGrow: 1 }}>
-                  {LEAD_SOURCE_LABELS[s.source] || s.source}
+                  {sourceLabel(s.source)}
                 </Typography>
                 <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: TEXT_DARK, flexShrink: 0 }}>
                   {s.count}

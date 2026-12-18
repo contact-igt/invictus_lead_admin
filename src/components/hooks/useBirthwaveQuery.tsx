@@ -110,8 +110,36 @@ export const useBirthwaveLeadsQuery = (
       // Externally-ingested leads (e.g. Repli/Instagram) land without a client
       // action; a light poll surfaces them on an open Lead Admin tab. No
       // Socket.IO exists for leads yet — this is the phase-one approach.
-      refetchInterval: 15000,
-      refetchOnWindowFocus: true,
+      // Poll gently for externally-ingested leads. Fifteen-second polling on
+      // every open tab consumed the API's shared per-IP budget very quickly.
+      refetchInterval: options.enabled === false ? false : 60000,
+      refetchIntervalInBackground: false,
+      refetchOnWindowFocus: false,
+      retry: (failureCount, error: any) => {
+        if (error?.response?.status === 429) return false;
+        return failureCount < 2;
+      },
+    },
+  );
+
+export const useBirthwaveLeadUtmSourcesQuery = (
+  clientKey: string | undefined,
+  params: Record<string, unknown> = {},
+  options: { enabled?: boolean } = {},
+) =>
+  useQuery<string[]>(
+    ['birthwave-lead-utm-sources', clientKey, params],
+    async () => {
+      const res = await BirthwaveApis.getLeadUtmSources(clientKey, params);
+      return (res?.data ?? []) as string[];
+    },
+    {
+      enabled: options.enabled ?? true,
+      staleTime: 5 * 60 * 1000,
+      retry: (failureCount, error: any) => {
+        if (error?.response?.status === 429) return false;
+        return failureCount < 2;
+      },
     },
   );
 
@@ -243,7 +271,7 @@ export const useBirthwaveDispositionOptionsQuery = (clientKey: string | undefine
   useQuery<BirthwaveDispositionOptions>(
     ['birthwave-disposition-options', clientKey],
     async () => (await BirthwaveApis.getDispositionOptions(clientKey)).data as BirthwaveDispositionOptions,
-    { enabled: options.enabled ?? true, staleTime: 5 * 60 * 1000 },
+    { enabled: options.enabled ?? true },
   );
 
 export const useBirthwaveTasksQuery = (clientKey: string | undefined, params: Record<string, unknown> = {}, options: { enabled?: boolean } = {}) =>
@@ -490,7 +518,14 @@ export const useBirthwaveDoctorsQuery = (
       const res = await BirthwaveApis.getDoctors(clientKey, params);
       return (res?.data ?? []) as BirthwaveDoctor[];
     },
-    { enabled: options.enabled ?? true },
+    {
+      enabled: options.enabled ?? true,
+      staleTime: 5 * 60 * 1000,
+      retry: (failureCount, error: any) => {
+        if (error?.response?.status === 429) return false;
+        return failureCount < 2;
+      },
+    },
   );
 
 export const useCreateBirthwaveDoctorMutation = (clientKey: string | undefined) => {

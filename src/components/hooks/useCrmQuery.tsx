@@ -21,7 +21,14 @@ export const useCrmFieldsQuery = (
       const res = await CrmApis.getFields(clientKey, entityType, options.includeArchived);
       return (res?.data ?? []) as CrmCustomField[];
     },
-    { enabled: options.enabled ?? true },
+    {
+      enabled: options.enabled ?? true,
+      staleTime: 5 * 60 * 1000,
+      retry: (failureCount, error: any) => {
+        if (error?.response?.status === 429) return false;
+        return failureCount < 2;
+      },
+    },
   );
 
 export const useCreateCrmFieldMutation = (clientKey: string | undefined) => {
