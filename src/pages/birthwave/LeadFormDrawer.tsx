@@ -7,14 +7,13 @@ import {
   Button,
   Divider,
   FormControl,
-  FormHelperText,
   InputLabel,
   MenuItem,
   Select,
   TextField,
   Typography,
 } from '@mui/material';
-import { BirthwaveDoctor, BirthwaveLead } from 'services/birthwave';
+import { BirthwaveLead } from 'services/birthwave';
 import { useBirthwaveServicesQuery, useCreateBirthwaveLeadMutation, useUpdateBirthwaveLeadMutation } from 'components/hooks/useBirthwaveQuery';
 import { useCrmFieldsQuery } from 'components/hooks/useCrmQuery';
 import DynamicCustomFieldInputs from './crm/DynamicCustomFieldInputs';
@@ -25,7 +24,6 @@ interface LeadFormDrawerProps {
   clientKey: string | undefined;
   open: boolean;
   onClose: () => void;
-  doctors: BirthwaveDoctor[];
   lead?: BirthwaveLead | null;
 }
 
@@ -36,11 +34,19 @@ const validationSchema = Yup.object({
   service_id: Yup.string().optional(),
   source: Yup.string().optional(),
   status: Yup.string().optional(),
-  assigned_doctor_id: Yup.number().optional().nullable(),
   notes: Yup.string().trim().optional(),
 });
 
-const LeadFormDrawer = ({ clientKey, open, onClose, doctors, lead }: LeadFormDrawerProps) => {
+const formStatusForLead = (status?: string | null) => {
+  const normalized = String(status || '').toLowerCase();
+  if (normalized === 'new') return 'new_lead';
+  if (normalized === 'contacting' || normalized === 'qualified' || normalized === 'interested') return 'contacted';
+  if (normalized === 'appointment_scheduled') return 'consultation_booked';
+  if (normalized === 'attended') return 'visited';
+  return normalized;
+};
+
+const LeadFormDrawer = ({ clientKey, open, onClose, lead }: LeadFormDrawerProps) => {
   const isEdit = Boolean(lead);
   const createMutation = useCreateBirthwaveLeadMutation(clientKey);
   const updateMutation = useUpdateBirthwaveLeadMutation(clientKey);
@@ -69,8 +75,7 @@ const LeadFormDrawer = ({ clientKey, open, onClose, doctors, lead }: LeadFormDra
       email: lead?.email ?? '',
       service_id: lead?.service_id ? String(lead.service_id) : '',
       source: lead?.source ?? '',
-      status: lead?.status ?? 'new_lead',
-      assigned_doctor_id: lead?.assigned_doctor_id ?? '',
+      status: lead ? formStatusForLead(lead.status) : 'new_lead',
       notes: lead?.notes ?? '',
       custom_fields: lead?.custom_fields ?? {},
     },
@@ -84,7 +89,6 @@ const LeadFormDrawer = ({ clientKey, open, onClose, doctors, lead }: LeadFormDra
         service_id: values.service_id ? Number(values.service_id) : null,
         source: values.source || undefined,
         status: values.status || undefined,
-        assigned_doctor_id: values.assigned_doctor_id ? Number(values.assigned_doctor_id) : undefined,
         notes: values.notes.trim() || undefined,
         custom_fields: values.custom_fields,
       };
@@ -217,29 +221,10 @@ const LeadFormDrawer = ({ clientKey, open, onClose, doctors, lead }: LeadFormDra
                   value={formik.values.status}
                   onChange={formik.handleChange}
                 >
-                  {Object.entries(LEAD_STATUS_LABELS).map(([value, label]) => (
+                  {Object.entries(LEAD_STATUS_LABELS).filter(([value]) => value !== 'assigned').map(([value, label]) => (
                     <MenuItem key={value} value={value}>{label}</MenuItem>
                   ))}
                 </Select>
-            </FormControl></BirthwaveFormGridItem>
-
-            <BirthwaveFormGridItem><FormControl fullWidth sx={ctrl}>
-              <InputLabel id="lead-doctor-label">Assigned Doctor</InputLabel>
-              <Select
-                labelId="lead-doctor-label"
-                name="assigned_doctor_id"
-                label="Assigned Doctor"
-                value={formik.values.assigned_doctor_id}
-                onChange={formik.handleChange}
-              >
-                <MenuItem value="">
-                  <em>Unassigned</em>
-                </MenuItem>
-                {doctors.map((doctor) => (
-                  <MenuItem key={doctor.id} value={doctor.id}>{doctor.name}</MenuItem>
-                ))}
-              </Select>
-              <FormHelperText>Optional</FormHelperText>
             </FormControl></BirthwaveFormGridItem>
 
             <BirthwaveFormGridItem sx={{ gridColumn: '1 / -1' }}><TextField

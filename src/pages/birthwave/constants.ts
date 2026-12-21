@@ -69,6 +69,16 @@ export const formatBirthwaveUtmSourceLabel = (value: string) => {
   return readable.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
 };
 
+export const getBirthwaveUtmSourceFilterValue = (value: string) => {
+  const label = formatBirthwaveUtmSourceLabel(value);
+  const canonicalValues: Record<string, string> = {
+    Direct: 'direct', Facebook: 'facebook', Google: 'google', Instagram: 'instagram',
+    YouTube: 'youtube', TikTok: 'tiktok', Snapchat: 'snapchat', X: 'x', LinkedIn: 'linkedin',
+    Pinterest: 'pinterest', Reddit: 'reddit', WhatsApp: 'whatsapp', Bing: 'bing', Yandex: 'yandex',
+  };
+  return canonicalValues[label] || value;
+};
+
 export const WEBSITE_SOURCE_LABELS: Record<string, string> = {
   birthwave_website: 'Website Inquiries',
   birthwave_workshop: 'Childbirth Workshop',

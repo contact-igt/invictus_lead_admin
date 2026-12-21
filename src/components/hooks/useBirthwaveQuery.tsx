@@ -127,11 +127,18 @@ export const useBirthwaveLeadUtmSourcesQuery = (
   params: Record<string, unknown> = {},
   options: { enabled?: boolean } = {},
 ) =>
-  useQuery<string[]>(
+  useQuery<Array<{ value: string; count: number }>>(
     ['birthwave-lead-utm-sources', clientKey, params],
     async () => {
       const res = await BirthwaveApis.getLeadUtmSources(clientKey, params);
-      return (res?.data ?? []) as string[];
+      const rows = Array.isArray(res?.data) ? res.data : [];
+      return rows.flatMap((row: unknown) => {
+        if (typeof row === 'string' && row.trim()) return [{ value: row.trim(), count: 0 }];
+        if (!row || typeof row !== 'object') return [];
+        const item = row as { value?: unknown; count?: unknown };
+        if (typeof item.value !== 'string' || !item.value.trim()) return [];
+        return [{ value: item.value.trim(), count: Number(item.count) || 0 }];
+      });
     },
     {
       enabled: options.enabled ?? true,

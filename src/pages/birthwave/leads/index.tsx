@@ -20,7 +20,7 @@ import { BirthwaveApis, BirthwaveLead } from 'services/birthwave';
 import { buildClientPortalPath } from 'routes/paths';
 import {
   CLINIC_CONCERN_LABELS, CLINIC_HEARD_FROM_LABELS, CLINIC_PROVIDER, CLINIC_VIEW_KEY,
-  formatBirthwaveUtmSourceLabel, LEAD_SOURCE_LABELS, LEAD_STATUS_COLORS, LEAD_STATUS_LABELS, WEBSITE_SOURCE_LABELS,
+  formatBirthwaveUtmSourceLabel, getBirthwaveUtmSourceFilterValue, LEAD_SOURCE_LABELS, LEAD_STATUS_COLORS, LEAD_STATUS_LABELS, WEBSITE_SOURCE_LABELS,
 } from '../constants';
 import PortalPageHeader from '../PortalPageHeader';
 import LeadFormDrawer from '../LeadFormDrawer';
@@ -30,7 +30,7 @@ import DateRangeControl from '../DateRangeControl';
 import { DateRangePreset, PRESET_LABELS, resolvePresetRange } from '../dateRangePresets';
 
 // Clinic check-in registrations collect these as checkboxes, so each value is
-// a JSON array — joined for display rather than a single label.
+// a JSON array â€” joined for display rather than a single label.
 const clinicListValue = (values: unknown, labels: Record<string, string>) =>
   Array.isArray(values) && values.length ? values.map((v) => labels[String(v)] || String(v)).join(', ') : '—';
 
@@ -194,9 +194,8 @@ const LeadsPage = () => {
       : ['Name', 'Phone', ...(isInstagramView ? ['Instagram'] : []), 'Service']),
     ...(isWebsiteSubmissionView
       ? ['Email', 'Submitted (IST)', ...(showPregnancyWeeks ? ['Pregnancy Weeks'] : []), 'Enquiry Message', 'UTM Source', 'UTM Medium', 'UTM Campaign', 'UTM Content', 'UTM Term']
-      : ['Source']),
+      : ['Source', ...(!isClinicView ? ['UTM Source', 'UTM Medium', 'UTM Campaign', 'UTM Content', 'UTM Term'] : [])]),
     'Status',
-    ...(!isWebsiteSubmissionView && !isClinicView ? ['Team', 'Owner', 'Assignment', 'Assigned Doctor'] : []),
     ...tableFields.map((field) => field.label),
     '',
   ];
@@ -204,7 +203,7 @@ const LeadsPage = () => {
   const activeFilterField = customFields.find((f) => f.field_key === cfKey);
 
   // Instagram Leads AND every website/landing-page source are fixed
-  // server-side filters over the same birthwave_leads list endpoint — never a
+  // server-side filters over the same birthwave_leads list endpoint â€” never a
   // client-side subset of "All Leads" (that would break pagination/totals),
   // and never a separate table. The source/source_provider here are forced
   // regardless of any stray `source` query param.
@@ -222,6 +221,8 @@ const LeadsPage = () => {
       search: search || undefined,
       status: undefined,
       source: isInstagramView ? 'instagram' : isClinicView ? CLINIC_VIEW_KEY : isWebsiteView ? 'website' : source || undefined,
+      ...(view === 'crm' && !source ? { exclude_source: 'clinic_registration' } : {}),
+      ...(view === 'crm' && !source ? { exclude_source: 'clinic_registration' } : {}),
       service_id: undefined,
       source_provider: isInstagramView ? 'REPLI' : isClinicView ? CLINIC_PROVIDER : isWebsiteView ? view : searchParams.get('source_provider') || undefined,
       source_kind: searchParams.get('source_kind') || undefined,
@@ -246,7 +247,7 @@ const LeadsPage = () => {
     try {
       // Same `params` the table itself queries with (page/limit are ignored by
       // the export endpoint), so the export always matches exactly what's on
-      // screen — search, filters, and the active date range.
+      // screen â€” search, filters, and the active date range.
       const response = await BirthwaveApis.exportLeads(scopedClientKey, params);
       const blob = new Blob([response.data], { type: response.headers?.['content-type'] || 'text/csv;charset=utf-8' });
       const fallbackName = `birthwave-${view}-leads-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -265,6 +266,28 @@ const LeadsPage = () => {
     { source: params.source, source_provider: params.source_provider },
     { enabled: hasScope },
   );
+  const utmSourceOptions = useMemo(() => {
+    const unique = new Map<string, { label: string; value: string; rawValues: string[]; count: number }>();
+    utmSources.forEach(({ value: rawValue, count }) => {
+      const label = formatBirthwaveUtmSourceLabel(rawValue);
+      const value = getBirthwaveUtmSourceFilterValue(rawValue);
+      const existing = unique.get(value);
+      if (existing) {
+        existing.rawValues.push(rawValue);
+        existing.count += count;
+      } else unique.set(value, { label, value, rawValues: [rawValue], count });
+    });
+    const options = [...unique.values()];
+    const labelCounts = new Map<string, number>();
+    options.forEach(({ label }) => labelCounts.set(label, (labelCounts.get(label) || 0) + 1));
+    return options.map((option) => ({
+      ...option,
+      label: (labelCounts.get(option.label) || 0) > 1 ? `${option.label} (${option.rawValues.join(', ')})` : option.label,
+    }));
+  }, [utmSources]);
+  const selectedUtmSourceValue = utmSourceDraft
+    ? getBirthwaveUtmSourceFilterValue(utmSourceDraft)
+    : '';
   const { data: doctors = [] } = useBirthwaveDoctorsQuery(scopedClientKey, { active: true }, { enabled: hasScope && formOpen });
   const leads = data?.data ?? [];
 
@@ -409,22 +432,14 @@ const LeadsPage = () => {
           <Select
             size="small"
             displayEmpty
-            value={utmSourceDraft}
+            value={selectedUtmSourceValue}
             onChange={(event) => setUtmSourceDraft(event.target.value)}
             inputProps={{ 'aria-label': 'Filter by UTM Source' }}
             sx={{ minWidth: { xs: '100%', sm: 190 } }}
           >
             <MenuItem value="">All UTM Sources</MenuItem>
-            {utmSources.map((utmSource) => <MenuItem key={utmSource} value={utmSource}>{formatBirthwaveUtmSourceLabel(utmSource)}</MenuItem>)}
+            {utmSourceOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label} ({option.count})</MenuItem>)}
           </Select>
-          {!isInstagramView && !isWebsiteView && (
-            <Select size="small" displayEmpty value={source} onChange={(e) => updateParam('source', e.target.value)} sx={{ minWidth: 150 }}>
-              <MenuItem value="">All Sources</MenuItem>
-              {Object.entries(LEAD_SOURCE_LABELS).map(([value, label]) => (
-                <MenuItem key={value} value={value}>{label}</MenuItem>
-              ))}
-            </Select>
-          )}
           {isClinicView && (
             <Select size="small" displayEmpty value={heardFrom} onChange={(e) => updateParam('heard_from', e.target.value)} sx={{ minWidth: 190 }}>
               <MenuItem value="">All "Heard about us"</MenuItem>
@@ -560,7 +575,7 @@ const LeadsPage = () => {
                     return other;
                   })();
                   // "Date of visit" is the clinic check-in day, not the moment
-                  // the form was submitted — falls back through registered_at
+                  // the form was submitted â€” falls back through registered_at
                   // then created_at only for older records missing clinic_date.
                   const dateOfVisitValue = formatClinicDate(clinicMeta?.clinic_date || clinicMeta?.registered_at || lead.created_at);
                   const dobValue = formatClinicDate(clinicMeta?.date_of_birth);
@@ -642,19 +657,22 @@ const LeadsPage = () => {
                           </Box>
                         ))
                       ) : (
-                        <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{lead.source ? LEAD_SOURCE_LABELS[lead.source] || lead.source : '—'}</Box>
+                        <>
+                          <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{(lead.source_key && WEBSITE_SOURCE_LABELS[lead.source_key]) || (lead.source_provider && WEBSITE_SOURCE_LABELS[lead.source_provider]) || (lead.source ? LEAD_SOURCE_LABELS[lead.source.toLowerCase()] || lead.source : '—')}</Box>
+                          {!isClinicView && (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const).map((key) => {
+                            const value = lead.integration_metadata?.[key];
+                            const displayValue = value || (lead.source === 'clinic_registration' && key === 'utm_source' ? 'Clinic registrations' : null);
+                            return (
+                              <Box key={key} component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, minWidth: 150, maxWidth: 190 }}>
+                                <Box sx={{ maxWidth: 158, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={displayValue == null ? undefined : String(displayValue)}>{displayValue ? String(displayValue) : '—'}</Box>
+                              </Box>
+                            );
+                          })}
+                        </>
                       )}
                       <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER }}>
                         <Chip label={LEAD_STATUS_LABELS[lead.status] || lead.status} size="small" sx={{ bgcolor: statusColor.bg, color: statusColor.fg, fontWeight: 700, fontSize: '0.68rem', height: 22 }} />
                       </Box>
-                      {!isWebsiteSubmissionView && !isClinicView && (
-                        <>
-                          <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{lead.current_team?.name || 'Unassigned'}</Box>
-                          <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{lead.current_owner?.username || 'Unassigned'}</Box>
-                          <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER }}><Chip label={lead.assignment_status || (lead.current_owner_id ? 'ASSIGNED' : 'UNASSIGNED')} size="small" sx={{ bgcolor: lead.current_owner_id ? 'var(--bw-tint-green)' : 'var(--bw-surface-2)', color: lead.current_owner_id ? '#15803D' : TEXT_MUTED, fontWeight: 700, fontSize: '0.65rem' }} /></Box>
-                          <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{lead.assignedDoctor?.name || 'Unassigned'}</Box>
-                        </>
-                      )}
                       {tableFields.map((field) => (
                         <Box key={field.id} component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>
                           {formatCrmFieldValue(field, lead.custom_fields?.[field.field_key])}

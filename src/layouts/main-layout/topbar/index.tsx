@@ -36,12 +36,12 @@ const Topbar = ({ isClosing, mobileOpen, setMobileOpen }: TopbarProps) => {
     }
   };
 
-  const pageTitle = location.pathname
-    .split('/')
-    .filter(Boolean)
-    .pop()
-    ?.replace(/[-_]/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  const pathSegments = location.pathname.split('/').filter(Boolean);
+  const lastSegment = pathSegments[pathSegments.length - 1];
+  const isBirthwaveLeadDetail = pathSegments.includes('leads') && /^\d+$/.test(lastSegment || '');
+  const pageTitle = isBirthwaveLeadDetail
+    ? 'Lead Details'
+    : lastSegment?.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
     <Stack
