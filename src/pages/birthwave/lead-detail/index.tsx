@@ -554,7 +554,6 @@ const LeadDetailPage = () => {
               <InfoRow label="UTM Term" value={String(lead.integration_metadata?.utm_term || '—')} />
               <InfoRow label="Source" value={lead.source ? LEAD_SOURCE_LABELS[lead.source] || lead.source : '—'} />
               {lead.source_provider && !isRepliLead && <InfoRow label="Provider" value={lead.source_provider} />}
-              {originView !== 'clinic_registration' && <InfoRow label="Assigned Doctor" value={lead.assignedDoctor?.name || 'Unassigned'} />}
             </Box>
             <Box>
               <InfoRow label="Created" value={formatDate(lead.created_at)} />
@@ -610,7 +609,6 @@ const LeadDetailPage = () => {
           )}
         </Box>
 
-        {showLeadOperations && <AssignmentPanel lead={lead} clientKey={scopedClientKey} enabled={hasScope} />}
         {showLeadOperations && <NextActionPanel lead={lead} clientKey={scopedClientKey} enabled={hasScope} />}
         {showLeadOperations && <AppointmentsPanel lead={lead} clientKey={scopedClientKey} doctors={doctors} enabled={hasScope} />}
         {showLeadOperations && <Box sx={{ ...cardSx, mt: 2.5 }}>

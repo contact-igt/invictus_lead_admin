@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import { BirthwaveLead } from 'services/birthwave';
 import { buildClientPortalPath } from 'routes/paths';
-import { LEAD_SOURCE_LABELS, LEAD_STATUS_COLORS, LEAD_STATUS_LABELS } from '../constants';
+import { LEAD_SOURCE_LABELS, LEAD_STATUS_COLORS, LEAD_STATUS_LABELS, WEBSITE_SOURCE_LABELS } from '../constants';
 import { cardSx, sectionTitleSx, GREEN, TEXT_DARK, TEXT_MUTED, CARD_BORDER } from './ui';
 
 interface RecentLeadsTableProps {
@@ -117,7 +117,7 @@ const RecentLeadsTable = ({ clientKey, leads, viewAllHref, loading }: RecentLead
                     {lead.service || '—'}
                   </Box>
                   <Box component="td" sx={{ py: 1.15, pr: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>
-                    {lead.source ? LEAD_SOURCE_LABELS[lead.source] || lead.source : '—'}
+                    {(lead.source_key && WEBSITE_SOURCE_LABELS[lead.source_key]) || (lead.source_provider && WEBSITE_SOURCE_LABELS[lead.source_provider]) || (lead.source ? LEAD_SOURCE_LABELS[lead.source.toLowerCase()] || lead.source : '—')}
                   </Box>
                   <Box component="td" sx={{ py: 1.15, pr: 2, borderBottom: '1px solid', borderColor: CARD_BORDER }}>
                     <Chip
