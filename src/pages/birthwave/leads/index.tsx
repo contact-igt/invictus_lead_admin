@@ -268,7 +268,10 @@ const LeadsPage = () => {
   );
   const utmSourceOptions = useMemo(() => {
     const unique = new Map<string, { label: string; value: string; rawValues: string[]; count: number }>();
-    utmSources.forEach(({ value: rawValue, count }) => {
+    utmSources.forEach((sourceOption) => {
+      const rawValue = typeof sourceOption === 'string' ? sourceOption : sourceOption?.value;
+      if (typeof rawValue !== 'string' || !rawValue.trim()) return;
+      const count = typeof sourceOption === 'string' ? 0 : Number(sourceOption.count) || 0;
       const label = formatBirthwaveUtmSourceLabel(rawValue);
       const value = getBirthwaveUtmSourceFilterValue(rawValue);
       const existing = unique.get(value);

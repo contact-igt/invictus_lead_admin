@@ -44,8 +44,10 @@ export const LEAD_SOURCE_LABELS: Record<string, string> = {
   other: 'Other',
 };
 
-export const formatBirthwaveUtmSourceLabel = (value: string) => {
-  const normalized = value.trim().toLowerCase();
+export const formatBirthwaveUtmSourceLabel = (input: unknown) => {
+  const value = typeof input === 'string' ? input.trim() : '';
+  if (!value) return 'Unknown';
+  const normalized = value.toLowerCase();
   if (normalized === 'ig' || normalized.includes('instagram') || normalized === 'instagr.am') return 'Instagram';
   if (['fb', 'fbook', 'meta', 'messenger', 'fb.com', 'fb.me'].includes(normalized) || normalized.includes('facebook')) return 'Facebook';
   if (normalized === 'yt' || normalized.includes('youtube') || normalized === 'youtu.be') return 'YouTube';
@@ -69,7 +71,9 @@ export const formatBirthwaveUtmSourceLabel = (value: string) => {
   return readable.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
 };
 
-export const getBirthwaveUtmSourceFilterValue = (value: string) => {
+export const getBirthwaveUtmSourceFilterValue = (input: unknown) => {
+  const value = typeof input === 'string' ? input.trim() : '';
+  if (!value) return '';
   const label = formatBirthwaveUtmSourceLabel(value);
   const canonicalValues: Record<string, string> = {
     Direct: 'direct', Facebook: 'facebook', Google: 'google', Instagram: 'instagram',
