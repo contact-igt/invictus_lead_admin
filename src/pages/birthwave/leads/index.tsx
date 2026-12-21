@@ -230,7 +230,7 @@ const LeadsPage = () => {
       start_date: dateRange?.startDate || undefined,
       end_date: dateRange?.endDate || undefined,
       heard_from: isClinicView ? heardFrom || undefined : undefined,
-      utm_source: searchParams.get('utm_source') || undefined,
+      utm_source: isClinicView ? undefined : searchParams.get('utm_source') || undefined,
       custom_field_key: cfKey && cfValue !== '' ? cfKey : undefined,
       custom_field_value: cfKey && cfValue !== '' ? cfValue : undefined,
       team_id: undefined,
@@ -337,7 +337,7 @@ const LeadsPage = () => {
       label: rangePreset === 'custom' ? `${dateRange.startDate} → ${dateRange.endDate}` : PRESET_LABELS[rangePreset],
     },
     isClinicView && heardFrom && { key: 'heard_from', label: `Heard about us: ${CLINIC_HEARD_FROM_LABELS[heardFrom] || heardFrom}` },
-    utmSourceDraft.trim() && { key: 'utm_source', label: `UTM Source: ${utmSourceDraft.trim()}` },
+    !isClinicView && utmSourceDraft.trim() && { key: 'utm_source', label: `UTM Source: ${utmSourceDraft.trim()}` },
     cfKey && cfValue !== '' && activeFilterField && {
       key: 'custom',
       label: `${activeFilterField.label}: ${formatCrmFieldValue(activeFilterField, activeFilterField.field_type === 'boolean' ? cfValue === 'true' : cfValue)}`,
@@ -431,17 +431,19 @@ const LeadsPage = () => {
             onChange={(e) => updateParam('search', e.target.value)}
             sx={{ minWidth: 260 }}
           />
-          <Select
-            size="small"
-            displayEmpty
-            value={selectedUtmSourceValue}
-            onChange={(event) => setUtmSourceDraft(event.target.value)}
-            inputProps={{ 'aria-label': 'Filter by UTM Source' }}
-            sx={{ minWidth: { xs: '100%', sm: 190 } }}
-          >
-            <MenuItem value="">All UTM Sources</MenuItem>
-            {utmSourceOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label} ({option.count})</MenuItem>)}
-          </Select>
+          {!isClinicView && (
+            <Select
+              size="small"
+              displayEmpty
+              value={selectedUtmSourceValue}
+              onChange={(event) => setUtmSourceDraft(event.target.value)}
+              inputProps={{ 'aria-label': 'Filter by UTM Source' }}
+              sx={{ minWidth: { xs: '100%', sm: 190 } }}
+            >
+              <MenuItem value="">All UTM Sources</MenuItem>
+              {utmSourceOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label} ({option.count})</MenuItem>)}
+            </Select>
+          )}
           {isClinicView && (
             <Select size="small" displayEmpty value={heardFrom} onChange={(e) => updateParam('heard_from', e.target.value)} sx={{ minWidth: 190 }}>
               <MenuItem value="">All "Heard about us"</MenuItem>
@@ -536,7 +538,7 @@ const LeadsPage = () => {
                     </Box>
                   )}
                   {tableColumns.map((col, index) => (
-                    <Box component="th" key={`${col}-${index}`} sx={{ textAlign: 'left', fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: TEXT_MUTED, borderBottom: '1px solid', borderColor: CARD_BORDER, py: 1.25, px: 2, ...(isClinicView && col === 'Address' ? { width: 220, minWidth: 220, maxWidth: 220 } : {}), ...(col.startsWith('UTM ') ? { minWidth: 150, whiteSpace: 'nowrap' } : {}) }}>
+                    <Box component="th" key={`${col}-${index}`} sx={{ textAlign: 'left', fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: TEXT_MUTED, borderBottom: '1px solid', borderColor: CARD_BORDER, py: 1.25, px: 2, ...(isClinicView && col === 'Address' ? { width: 220, minWidth: 220, maxWidth: 220 } : {}), ...(col === 'Pregnancy Weeks' ? { width: 170, minWidth: 170 } : {}), ...(col === 'Enquiry Message' ? { width: 480, minWidth: 480 } : {}), ...(col.startsWith('UTM ') ? { minWidth: 150, whiteSpace: 'nowrap' } : {}) }}>
                       {col}
                     </Box>
                   ))}
@@ -652,8 +654,8 @@ const LeadsPage = () => {
                             { label: 'UTM Term', value: String(lead.integration_metadata?.utm_term || '') },
                           ] : []),
                         ].map(({ label, value }) => (
-                          <Box key={label} component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, ...(label.startsWith('UTM ') ? { minWidth: 150, maxWidth: 190 } : {}) }}>
-                            <Box sx={{ maxWidth: label.startsWith('UTM ') ? 158 : 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={value == null ? undefined : String(value)}>
+                          <Box key={label} component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, ...(label.startsWith('UTM ') ? { minWidth: 150, maxWidth: 190 } : {}), ...(label === 'Pregnancy Weeks' ? { width: 170, minWidth: 170 } : {}), ...(label === 'Enquiry Message' ? { width: 480, minWidth: 480 } : {}) }}>
+                            <Box sx={{ maxWidth: label.startsWith('UTM ') ? 158 : label === 'Enquiry Message' ? 448 : label === 'Pregnancy Weeks' ? 138 : 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={value == null ? undefined : String(value)}>
                               {value || (value === 0 ? 0 : '—')}
                             </Box>
                           </Box>
