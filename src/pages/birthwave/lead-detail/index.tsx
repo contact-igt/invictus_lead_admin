@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, FormControl, IconButton, InputLabel, MenuItem, Select, Skeleton, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Skeleton, Stack, TextField, Typography } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useBirthwaveScope } from '../useBirthwaveScope';
 import {
@@ -10,11 +10,6 @@ import {
   useBirthwaveLeadTimelineQuery,
   useBirthwaveLeadOutcomesQuery,
   useAddBirthwaveLeadNoteMutation,
-  useAssignBirthwaveLeadMutation,
-  useBirthwaveLeadAssignmentsQuery,
-  useBirthwaveTeamContextQuery,
-  useBirthwaveTeamQuery,
-  useBirthwaveTeamsQuery,
   useBirthwaveTasksQuery,
   useStartBirthwaveTaskMutation,
   useCompleteBirthwaveTaskMutation,
@@ -105,38 +100,6 @@ const InfoRow = ({ label, value }: { label: string; value: string }) => (
     </Typography>
   </Stack>
 );
-
-const AssignmentPanel = ({ lead, clientKey, enabled }: { lead: BirthwaveLead; clientKey?: string; enabled: boolean }) => {
-  const { data: context } = useBirthwaveTeamContextQuery(clientKey, { enabled });
-  const { data: teams = [] } = useBirthwaveTeamsQuery(clientKey, {}, { enabled });
-  const [open, setOpen] = useState(false);
-  const [teamId, setTeamId] = useState('');
-  const [ownerId, setOwnerId] = useState('');
-  const [reason, setReason] = useState('');
-  const { data: team } = useBirthwaveTeamQuery(clientKey, teamId || undefined, { enabled: Boolean(teamId) });
-  const { data: assignments = [] } = useBirthwaveLeadAssignmentsQuery(clientKey, lead.id, { enabled });
-  const assign = useAssignBirthwaveLeadMutation(clientKey, lead.id);
-  const canAssign = Boolean(context?.is_admin || context?.memberships.some((member) => member.operational_role === 'TEAM_MANAGER' && member.status === 'ACTIVE'));
-
-  const openDrawer = () => {
-    setTeamId(lead.current_team_id ? String(lead.current_team_id) : '');
-    setOwnerId(lead.current_owner_id ? String(lead.current_owner_id) : '');
-    setOpen(true);
-  };
-  const submit = () => {
-    if (!teamId || !ownerId) return;
-    assign.mutate({ team_id: Number(teamId), owner_id: Number(ownerId), reason: reason.trim() || undefined }, { onSuccess: () => setOpen(false) });
-  };
-
-  return <>
-    <Box sx={{ ...cardSx, mt: 2.5 }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={1.5} mb={1.2}><Box><Typography sx={{ fontWeight: 800, color: TEXT_DARK }}>Ownership</Typography><Typography sx={{ color: TEXT_MUTED, fontSize: '0.78rem' }}>Assignment history is preserved separately from Lead fields.</Typography></Box>{canAssign && <Button size="small" onClick={openDrawer} sx={{ color: GREEN, textTransform: 'none', fontWeight: 700, alignSelf: { xs: 'flex-start', sm: 'center' } }}>{lead.current_owner_id ? 'Reassign' : 'Assign'}</Button>}</Stack>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: { xs: 0, sm: 4 } }}><Box><InfoRow label="Team" value={lead.current_team?.name || 'Unassigned'} /><InfoRow label="Owner" value={lead.current_owner?.username || 'Unassigned'} /></Box><Box><InfoRow label="Assignment Type" value={assignments[0]?.assignment_type || '—'} /><InfoRow label="Assigned At" value={assignments[0]?.assigned_at ? formatDateTime(assignments[0].assigned_at) : '—'} /></Box></Box>
-      {assignments.length > 0 && <Box sx={{ mt: 1.5, pt: 1.2, borderTop: '1px solid', borderColor: CARD_BORDER }}><Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: TEXT_DARK, mb: 0.6 }}>Assignment history</Typography>{assignments.slice(0, 5).map((item) => <Stack key={item.id} direction="row" spacing={1} justifyContent="space-between" sx={{ py: 0.55 }}><Typography sx={{ color: TEXT_MUTED, fontSize: '0.74rem' }}>{item.team?.name} · {item.owner?.username}</Typography><Typography sx={{ color: TEXT_MUTED, fontSize: '0.7rem' }}>{item.assignment_type}</Typography></Stack>)}</Box>}
-    </Box>
-    <Drawer anchor="right" open={open} onClose={() => setOpen(false)} PaperProps={{ sx: { width: { xs: '100%', sm: 420 }, p: 3, bgcolor: 'var(--bw-bg)' } }}><Stack spacing={2}><Typography sx={{ fontSize: '1.2rem', fontWeight: 800, color: TEXT_DARK }}>{lead.current_owner_id ? 'Reassign Lead' : 'Assign Lead'}</Typography><FormControl size="small"><InputLabel>Team</InputLabel><Select label="Team" value={teamId} onChange={(e) => { setTeamId(String(e.target.value)); setOwnerId(''); }}>{teams.map((item) => <MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</Select></FormControl><FormControl size="small" disabled={!teamId}><InputLabel>Member</InputLabel><Select label="Member" value={ownerId} onChange={(e) => setOwnerId(String(e.target.value))}>{(team?.members || []).filter((member) => member.status === 'ACTIVE' && member.assignment_enabled).map((member) => <MenuItem key={member.management_id} value={member.management_id}>{member.management?.username || `User ${member.management_id}`} · {member.operational_role}</MenuItem>)}</Select></FormControl><TextField size="small" label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} multiline minRows={2} /><Button variant="contained" onClick={submit} disabled={!teamId || !ownerId || assign.isLoading} sx={{ alignSelf: 'flex-start', textTransform: 'none', bgcolor: GREEN, boxShadow: 'none' }}>Save Assignment</Button></Stack></Drawer>
-  </>;
-};
 
 const taskLabel = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (character: string) => character.toUpperCase());
 
@@ -772,7 +735,6 @@ const LeadDetailPage = () => {
           clientKey={scopedClientKey}
           open={editOpen}
           onClose={() => setEditOpen(false)}
-          doctors={doctors}
           lead={lead}
         />
       )}

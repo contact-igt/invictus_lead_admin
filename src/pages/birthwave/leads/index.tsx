@@ -10,7 +10,7 @@ import { useSnackbar } from 'notistack';
 import { saveAs } from 'file-saver';
 import { useBirthwaveScope } from '../useBirthwaveScope';
 import {
-  useBirthwaveDoctorsQuery, useBirthwaveLeadsQuery, useBirthwaveLeadUtmSourcesQuery, useSyncRepliLeadsMutation,
+  useBirthwaveLeadsQuery, useBirthwaveLeadUtmSourcesQuery, useSyncRepliLeadsMutation,
   useDeleteSelectedBirthwaveLeadsMutation,
   useDeleteBirthwaveLeadMutation,
 } from 'components/hooks/useBirthwaveQuery';
@@ -291,7 +291,6 @@ const LeadsPage = () => {
   const selectedUtmSourceValue = utmSourceDraft
     ? getBirthwaveUtmSourceFilterValue(utmSourceDraft)
     : '';
-  const { data: doctors = [] } = useBirthwaveDoctorsQuery(scopedClientKey, { active: true }, { enabled: hasScope && formOpen });
   const leads = data?.data ?? [];
 
   const [selection, setSelection] = useState<number[]>([]);
@@ -745,7 +744,6 @@ const LeadsPage = () => {
         clientKey={scopedClientKey}
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        doctors={doctors}
         lead={editingLead}
       />
 

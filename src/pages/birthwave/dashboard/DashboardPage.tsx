@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Box, Button, MenuItem, Select, Skeleton, Stack, Typography } from '@mui/material';
 import { Icon } from '@iconify/react';
 import { useBirthwaveScope } from '../useBirthwaveScope';
-import { useBirthwaveDashboardQuery, useBirthwaveDoctorsQuery } from 'components/hooks/useBirthwaveQuery';
+import { useBirthwaveDashboardQuery } from 'components/hooks/useBirthwaveQuery';
 import { formatBirthwaveUtmSourceLabel, LEAD_SOURCE_LABELS, WEBSITE_SOURCE_LABELS } from '../constants';
 import { cardSx, GREEN, TEXT_DARK, TEXT_MUTED } from './ui';
 import { buildClientPortalPath } from 'routes/paths';
@@ -198,7 +198,6 @@ const DashboardPage = () => {
   const { data: dashboard, isLoading } = useBirthwaveDashboardQuery(scopedClientKey, dashboardParams, {
     enabled: hasScope,
   });
-  const { data: doctors = [] } = useBirthwaveDoctorsQuery(scopedClientKey, { active: true }, { enabled: hasScope });
 
   if (!hasScope) {
     return (
@@ -424,7 +423,6 @@ const DashboardPage = () => {
         clientKey={scopedClientKey}
         open={addLeadOpen}
         onClose={() => setAddLeadOpen(false)}
-        doctors={doctors}
       />
     </Box>
   );
