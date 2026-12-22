@@ -413,7 +413,7 @@ const DynamicSection = ({ config, clientKey }: DynamicSectionProps) => {
         )}
         <DynamicTable
           config={config}
-          data={isPixelEyeLeads ? tableRecords : data?.data || []}
+          data={tableRecords}
           searchText={searchText}
           isLoading={isLoading}
           onInlineUpdate={handleInlineUpdate}

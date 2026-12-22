@@ -8,6 +8,7 @@ import dayjs from 'dayjs';
 import { TableConfig, ColumnConfig } from 'config/clients';
 import { getDayDropdownStatuses, isStatusTerminalForDays } from 'components/sections/pixel-eye/pixelEyeStatuses';
 import { formatVlsDateTime } from 'utils/vlsDateTime';
+import { parseAssessmentAnswers } from 'utils/assessmentAnswers';
 
 interface DynamicTableProps {
   config: TableConfig;
@@ -242,7 +243,7 @@ const DynamicTable = ({
       };
 
       // Handle custom renderers based on field type
-      if ((col.type === 'status_chip' || col.type === 'select') && col.options?.length) {
+      if ((col.type === 'status_chip' || col.type === 'select') && col.options?.length && col.inlineEditable !== false) {
         baseCol.renderCell = (params) => {
           let options = col.options || [];
           const isDayField = /^day_[1-5]$/.test(col.field);
@@ -264,6 +265,16 @@ const DynamicTable = ({
             />
           );
         };
+      } else if ((col.type === 'status_chip' || col.type === 'select') && col.options?.length) {
+        baseCol.renderCell = (params) => (
+          <Typography
+            variant="body2"
+            title={params.value ? String(params.value) : undefined}
+            sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}
+          >
+            {params.value ? String(params.value) : '---'}
+          </Typography>
+        );
       } else if (col.type === 'date') {
         if (col.field === 'follow_up_date') {
           baseCol.renderCell = (params) => (
@@ -284,16 +295,37 @@ const DynamicTable = ({
         baseCol.renderCell = (params) => (
           <Typography variant="body2">{params.value ? String(params.value).slice(0, 5) : '---'}</Typography>
         );
+      } else if (col.type === 'assessment_answers') {
+        baseCol.renderCell = (params) => {
+          const answers = parseAssessmentAnswers(params.value);
+          const summary = answers.map((answer, index) =>
+            `Q${index + 1}: ${String(answer.question_text || answer.question_id || 'Question unavailable')}\nAnswer: ${String(answer.selected_answer || answer.selected_option_id || 'No answer recorded')}`,
+          ).join('\n\n');
+          return answers.length ? (
+            <Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{summary}</span>} arrow placement="left">
+              <Typography variant="body2" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: 'help' }}>
+                {`${answers.length} questions answered — ${String(answers[0].selected_answer || answers[0].selected_option_id || 'Answer recorded')}`}
+              </Typography>
+            </Tooltip>
+          ) : <Typography variant="body2">---</Typography>;
+        };
       } else if (col.type === 'textarea') {
-        baseCol.renderCell = (params) => (
-          <Typography
-            variant="body2"
-            title={params.value || ''}
-            sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}
-          >
-            {params.value || '---'}
-          </Typography>
-        );
+        baseCol.renderCell = (params) => {
+          const value = params.value == null
+            ? ''
+            : typeof params.value === 'string'
+              ? params.value
+              : JSON.stringify(params.value);
+          return (
+            <Typography
+              variant="body2"
+              title={value}
+              sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}
+            >
+              {value || '---'}
+            </Typography>
+          );
+        };
       } else if (col.field === 'follow_up_change_count') {
         baseCol.renderCell = (params) => {
           const count = Number(params.value) || 0;

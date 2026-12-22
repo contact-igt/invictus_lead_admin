@@ -1,4 +1,4 @@
-export type FieldType = 'text' | 'email' | 'phone' | 'date' | 'time' | 'select' | 'status_chip' | 'textarea';
+export type FieldType = 'text' | 'email' | 'phone' | 'date' | 'time' | 'select' | 'status_chip' | 'textarea' | 'assessment_answers';
 
 export interface ColumnConfig {
   field: string;
@@ -8,6 +8,7 @@ export interface ColumnConfig {
   flex?: number;
   minWidth?: number;
   required?: boolean;
+  inlineEditable?: boolean;
   // Shows a dropdown filter above the table for this column. Uses `options`
   // as the fixed choice list when present (e.g. a status_chip); otherwise
   // the choices are derived from the distinct values actually in the data
@@ -270,28 +271,23 @@ export const ClientRegistry: Record<string, ClientConfig> = {
       // -- TABLE 4: PROPERTY LAW ----------------------------------------------
       {
         id: "property-law",
-        title: "Property Law Masterclass",
+        title: "Property Law Course Registrations",
         endpoint: "/property-law",
         columns: [
           { field: "name", header: "Name", type: "text", flex: 1.3, minWidth: 150, required: true },
           { field: "mobile", header: "Mobile", type: "phone", flex: 1.1, minWidth: 130 },
           { field: "email", header: "Email", type: "email", flex: 1.3, minWidth: 160 },
           { field: "years_of_practice", header: "Years of Practice", type: "text", flex: 1, minWidth: 130 },
-          { field: "amount", header: "Amount (\u20B9)", type: "text", flex: 0.9, minWidth: 110 },
+          { field: "program_type", header: "Program Type", type: "select", inlineEditable: false, filterable: true, options: ["Masterclass", "Course"], flex: 0.8, minWidth: 120 },
+          { field: "professional_status", header: "Professional Status", type: "select", inlineEditable: false, options: ["Law student", "Law graduate", "Judicial-service aspirant", "Junior advocate", "Practising advocate", "Other"], flex: 1, minWidth: 145 },
+          { field: "advisor_call_requested", header: "Advisor Call", type: "select", inlineEditable: false, options: ["Yes", "No"], flex: 0.8, minWidth: 115 },
+          { field: "preferred_call_time", header: "Call Time", type: "select", inlineEditable: false, options: ["10:00 AM – 11:00 AM", "11:00 AM – 12:00 PM", "12:00 PM – 1:00 PM", "1:00 PM – 2:00 PM", "2:00 PM – 3:00 PM", "3:00 PM – 4:00 PM", "4:00 PM – 5:00 PM", "5:00 PM – 6:00 PM", "6:00 PM – 7:00 PM"], flex: 1, minWidth: 145 },
+          { field: "assessment_score", header: "Score", type: "text", flex: 0.65, minWidth: 85 },
+          { field: "assessment_total", header: "Total", type: "text", flex: 0.55, minWidth: 75 },
+          { field: "assessment_answers", header: "Answers", type: "assessment_answers", flex: 1, minWidth: 150 },
           { field: "registered_date", header: "Registered On", type: "date", flex: 1.5, minWidth: 195 },
           { field: "programm_date", header: "Program Date", type: "date", flex: 1.3, minWidth: 150 },
-          {
-            field: "payment_status",
-            header: "Payment",
-            type: "status_chip",
-            flex: 1.1,
-            minWidth: 130,
-            required: true,
-            options: ["paid", "attempted", "failed", "cancelled", "waitlist"],
-          },
           { field: "page_name", header: "Page Name", type: "text", flex: 1.3, minWidth: 180 },
-          { field: "razorpay_order_id", header: "Order ID", type: "text", flex: 1.2, minWidth: 160 },
-          { field: "razorpay_payment_id", header: "Payment ID", type: "text", flex: 1.2, minWidth: 160 },
           { field: "ip_address", header: "IP Address", type: "text", flex: 1, minWidth: 120 },
           { field: "utm_source", header: "UTM Source", type: "text", flex: 1, minWidth: 120 },
           { field: "utm_medium", header: "UTM Medium", type: "text", flex: 1, minWidth: 120 },
@@ -301,10 +297,6 @@ export const ClientRegistry: Record<string, ClientConfig> = {
           { key: "property_total", label: "Total Registrations", type: "count", color: "primary", icon: "mingcute:home-2-line" },
           { key: "property_today", label: "Today's Registrations", type: "today_count", filterField: "registered_date", color: "info", icon: "mingcute:calendar-2-line" },
           { key: "property_month", label: "This Month", type: "this_month_count", filterField: "registered_date", color: "secondary", icon: "mingcute:calendar-month-line" },
-          { key: "property_paid", label: "Paid", type: "filter_count", filterField: "payment_status", filterValue: "paid", color: "success", icon: "mingcute:currency-rupee-line" },
-          { key: "property_attempted", label: "Attempted", type: "filter_count", filterField: "payment_status", filterValue: "attempted", color: "warning", icon: "mingcute:time-line" },
-          { key: "property_failed", label: "Failed", type: "filter_count", filterField: "payment_status", filterValue: "failed", color: "error", icon: "mingcute:close-circle-line" },
-          { key: "property_waitlist", label: "Waitlist", type: "filter_count", filterField: "payment_status", filterValue: "waitlist", color: "warning", icon: "mingcute:user-wait-line" },
         ],
       },
 
@@ -317,7 +309,6 @@ export const ClientRegistry: Record<string, ClientConfig> = {
           { field: "name", header: "Name", type: "text", flex: 1.3, minWidth: 150, required: true },
           { field: "mobile", header: "Mobile", type: "phone", flex: 1.1, minWidth: 130 },
           { field: "email", header: "Email", type: "email", flex: 1.3, minWidth: 160 },
-          { field: "years_of_practice", header: "Years of Practice", type: "text", flex: 1, minWidth: 130 },
           { field: "amount", header: "Amount (\u20B9)", type: "text", flex: 0.9, minWidth: 110 },
           { field: "registered_date", header: "Registered On", type: "date", flex: 1.5, minWidth: 195 },
           { field: "programm_date", header: "Program Date", type: "date", flex: 1.3, minWidth: 150 },
@@ -405,7 +396,6 @@ export const ClientRegistry: Record<string, ClientConfig> = {
           { field: "name", header: "Name", type: "text", flex: 1.3, minWidth: 150, required: true },
           { field: "mobile", header: "Mobile", type: "phone", flex: 1.1, minWidth: 130, required: true },
           { field: "email", header: "Email", type: "email", flex: 1.3, minWidth: 160 },
-          { field: "years_of_practice", header: "Years of Practice", type: "text", flex: 1, minWidth: 130 },
           { field: "amount", header: "Amount (\u20B9)", type: "text", flex: 0.9, minWidth: 110 },
           { field: "registered_date", header: "Registered On", type: "date", flex: 1.5, minWidth: 195 },
           { field: "programm_date", header: "Program Date", type: "date", flex: 1.3, minWidth: 150 },
