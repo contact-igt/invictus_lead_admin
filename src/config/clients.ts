@@ -275,7 +275,7 @@ export const ClientRegistry: Record<string, ClientConfig> = {
         endpoint: "/property-law",
         columns: [
           { field: "name", header: "Name", type: "text", flex: 1.3, minWidth: 150, required: true },
-          { field: "mobile", header: "Mobile", type: "phone", flex: 1.1, minWidth: 130 },
+          { field: "mobile", header: "Mobile Number", type: "phone", flex: 1.1, minWidth: 130 },
           { field: "email", header: "Email", type: "email", flex: 1.3, minWidth: 160 },
           { field: "years_of_practice", header: "Years of Practice", type: "text", flex: 1, minWidth: 130 },
           { field: "program_type", header: "Program Type", type: "select", inlineEditable: false, filterable: true, options: ["Masterclass", "Course"], flex: 0.8, minWidth: 120 },
