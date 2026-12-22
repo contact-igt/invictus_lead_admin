@@ -153,7 +153,15 @@ const DynamicForm = ({
         <Box key={col.field}>
           {label}
           {assessmentAnswers.length ? (
-            <Stack spacing={1.25} mt={1}>
+            <Box
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'minmax(0, 1fr)',
+                gap: 1.25,
+                mt: 1,
+                width: '100%',
+              }}
+            >
               {assessmentAnswers.map((answer, index) => (
                 <Box
                   key={`${String(answer.question_id || index)}-${index}`}
@@ -178,7 +186,7 @@ const DynamicForm = ({
                   )}
                 </Box>
               ))}
-            </Stack>
+            </Box>
           ) : (
             <Typography variant="body2" color="text.secondary" mt={0.5}>
               No assessment answers recorded.
