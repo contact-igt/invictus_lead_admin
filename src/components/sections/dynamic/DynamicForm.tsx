@@ -21,6 +21,7 @@ import { ColumnConfig } from 'config/clients';
 import dayjs from 'dayjs';
 import { getDayDropdownStatuses, isStatusTerminalForDays } from 'components/sections/pixel-eye/pixelEyeStatuses';
 import { formatVlsDateTime } from 'utils/vlsDateTime';
+import { parseAssessmentAnswers } from 'utils/assessmentAnswers';
 
 interface DynamicFormProps {
   title: string;
@@ -45,7 +46,7 @@ const generateValidationSchema = (columns: ColumnConfig[]) => {
 };
 
 // Fields that take full row width
-const FULL_WIDTH_TYPES = new Set(['textarea', 'status_chip']);
+const FULL_WIDTH_TYPES = new Set(['textarea', 'status_chip', 'assessment_answers']);
 
 // Whether a field should span full width based on type or field name
 const isFullWidth = (col: ColumnConfig) =>
@@ -143,6 +144,49 @@ const DynamicForm = ({
         )}
       </Typography>
     );
+
+    if (col.type === 'assessment_answers') {
+      const rawAnswers = initialValues?.[col.field] ?? formik.values[col.field];
+      const assessmentAnswers = parseAssessmentAnswers(rawAnswers);
+
+      return (
+        <Box key={col.field}>
+          {label}
+          {assessmentAnswers.length ? (
+            <Stack spacing={1.25} mt={1}>
+              {assessmentAnswers.map((answer, index) => (
+                <Box
+                  key={`${String(answer.question_id || index)}-${index}`}
+                  sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1.5, p: 1.5 }}
+                >
+                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
+                    Question {index + 1}{answer.question_id ? ` - ${String(answer.question_id)}` : ''}
+                  </Typography>
+                  <Typography variant="body2" fontWeight={600} mt={0.35} sx={{ overflowWrap: 'anywhere' }}>
+                    {String(answer.question_text || answer.question_id || 'Question text unavailable')}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+                    Selected answer
+                  </Typography>
+                  <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+                    {String(answer.selected_answer || answer.selected_option_id || 'No answer recorded')}
+                  </Typography>
+                  {Boolean(answer.selected_answer && answer.selected_option_id) && (
+                    <Typography variant="caption" color="text.secondary" display="block" mt={0.5}>
+                      Option ID {String(answer.selected_option_id)}
+                    </Typography>
+                  )}
+                </Box>
+              ))}
+            </Stack>
+          ) : (
+            <Typography variant="body2" color="text.secondary" mt={0.5}>
+              No assessment answers recorded.
+            </Typography>
+          )}
+        </Box>
+      );
+    }
 
     if (isReadOnly) {
       let displayVal = '---';

@@ -35,7 +35,7 @@ export class VlsApiData {
     return await _axios('delete', `/dynamic/vlslaw_aibe/${id}`);
   };
 
-  // ── Property Law Masterclass (authenticated) ────────────────────────────────
+  // ── Property Law Course Registrations (authenticated) ──────────────────────
 
   getAllPropertyLaw = async () => {
     return await _axios('get', '/property-law');
