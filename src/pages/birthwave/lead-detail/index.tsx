@@ -544,6 +544,7 @@ const LeadDetailPage = () => {
                 <Box>
                   <InfoRow label="Reference" value={String(clinic.reference || '—')} />
                   <InfoRow label="Date of birth" value={clinic.date_of_birth ? formatDate(clinic.date_of_birth) : '—'} />
+                  <InfoRow label="Age" value={String(clinic.age ?? '—')} />
                   <InfoRow label="Gender" value={clinic.gender ? String(clinic.gender).replace(/^./, (c: string) => c.toUpperCase()) : '—'} />
                   <InfoRow label="Alternate phone" value={String(clinic.alternate_phone || '—')} />
                   <InfoRow label="Address" value={[clinic.address?.line1, clinic.address?.line2, clinic.address?.city, clinic.address?.state, clinic.address?.pin].filter(Boolean).join(', ') || '—'} />
