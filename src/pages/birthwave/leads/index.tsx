@@ -190,7 +190,7 @@ const LeadsPage = () => {
   const tableFields = customFields.filter((f) => f.show_in_table);
   const tableColumns = [
     ...(isClinicView
-      ? ['Date of visit', 'Name', 'DOB', 'Phone', 'Email', 'Address', 'Here for', 'Referred by']
+      ? ['Date of visit', 'Name', 'DOB', 'Age', 'Phone', 'Email', 'Address', 'Here for', 'Referred by']
       : ['Name', 'Phone', ...(isInstagramView ? ['Instagram'] : []), 'Service']),
     ...(isWebsiteSubmissionView
       ? ['Email', 'Submitted (IST)', ...(showPregnancyWeeks ? ['Pregnancy Weeks'] : []), 'Enquiry Message', 'UTM Source', 'UTM Medium', 'UTM Campaign', 'UTM Content', 'UTM Term']
@@ -620,6 +620,7 @@ const LeadsPage = () => {
                           <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{dateOfVisitValue}</Box>
                           <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.82rem', fontWeight: 600, color: TEXT_DARK, whiteSpace: 'nowrap' }}>{lead.name}</Box>
                           <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{dobValue}</Box>
+                          <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{clinicMeta?.age ?? '—'}</Box>
                           <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{lead.phone || '—'}</Box>
                           <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, whiteSpace: 'nowrap' }}>{lead.email || '—'}</Box>
                           <Box component="td" sx={{ py: 1.25, px: 2, borderBottom: '1px solid', borderColor: CARD_BORDER, fontSize: '0.8rem', color: TEXT_DARK, width: 220, minWidth: 220, maxWidth: 220 }}>
